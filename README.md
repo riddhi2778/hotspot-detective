@@ -168,19 +168,4 @@ In remote sensing science and agentic system evaluation, documenting physical bo
 
 ---
 
-## 🎬 3-Minute Video Demo Script
 
-| Time | Screen / Visual | Audio Narration Script |
-| :--- | :--- | :--- |
-| **0:00 - 0:30** | Open `http://127.0.0.1:8000/`. Show dark-mode 3-panel UI and Jaipur canvas map. | *"Urban heat is deadly, but traditional heat maps only show where it is hot, not why. Welcome to Hotspot Detective, an autonomous diagnostic system for Jaipur, India. We divided Jaipur into 11,312 300-meter squares using Landsat 8/9 thermal imagery, ESA WorldCover, and Copernicus elevation models."* |
-| **0:30 - 1:00** | Select **#2: Cell 3412** on the left panel. Center panel loads satellite clues. | *"In the left panel, we rank hotspots by human vulnerability: Excess Heat multiplied by Population. Let's inspect Rank #2, Cell 3412. It has an observed surface temperature of 49.54°C—over 1.1°C above baseline—exposing 1,893 residents. Step 1 shows the satellite facts: 15% built-up, only 5% tree canopy, and 8.2 kilometers from water."* |
-| **1:00 - 1:45** | Focus on Step 2 in the timeline. Highlight the ~~red strikethrough~~ on `dist_water_m`. | *"Here is the agentic innovation: the agent doesn't guess. It hypothesizes that distance from water causes the heat. It calls our Twin Test tool, which matches 25 identical squares across Jaipur with the exact same building density and elevation. The 1,000-trial Monte Carlo test returns p = 0.8711. Because there is an 87% chance this was pure luck, the agent drops the hypothesis with a strikethrough. Notice the cited cryptographic receipt tag."* |
-| **1:45 - 2:20** | Scroll down to the Validated Work Card and highlight the `muse-wonder-1.0` review badge. | *"On the validated work card, only statistically verified causes survive. Confidence scores are computed by Python code, not the LLM. Every card is audited by Meta Muse Wonder 1.0, our second-opinion critic. Notice here: the critic challenges bare soil contrast as potentially confounded by unpaved ground solar irradiance. The challenge is preserved directly on the card for city planners."* |
-| **2:20 - 2:45** | Pan to the Right Panel ("Live Meta Telemetry"). Point to token counters, latency, and cost. | *"In the right panel, we have real-time governance telemetry. Every prompt, completion token, latency timestamp, and dollar fraction is tracked. Across all 25 priority city investigations, the entire diagnostic run cost just 1.2 cents in compute."* |
-| **2:45 - 3:00** | Full dashboard view. Concluding statement. | *"Hotspot Detective transforms urban heat planning from subjective guesswork into auditable, falsifiable science. Real satellite data, autonomous agent testing, and strict statistical truth. Thank you!"* |
-
----
-
-## 📜 License
-This project is open-source under the [MIT License](LICENSE).  
-Satellite datasets courtesy of USGS/NASA (Landsat), European Space Agency (WorldCover, Copernicus), and WorldPop. Model API provided by Meta AI.
