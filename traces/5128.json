@@ -1,0 +1,320 @@
+{
+  "cell_id": 5128,
+  "rank": 5,
+  "priority_score": 2104.8,
+  "centroid_lon": 75.787209,
+  "centroid_lat": 26.989005,
+  "observed_lst_c": 49.8,
+  "excess_lst_c": 1.61,
+  "population": 1307.3,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite & Geospatial Evidence Collected",
+      "details": {
+        "observed_lst_c": 49.8,
+        "predicted_lst_c": 48.19,
+        "excess_lst_c": 1.61,
+        "population": 1307.3,
+        "features": {
+          "built_frac": {
+            "value": 0.75,
+            "percentile": 98.8,
+            "contribution_c": -0.01
+          },
+          "tree_frac": {
+            "value": 0.03,
+            "percentile": 0.1,
+            "contribution_c": 0.08
+          },
+          "bare_frac": {
+            "value": 0.18,
+            "percentile": 4.0,
+            "contribution_c": 0.06
+          },
+          "grass_frac": {
+            "value": 0.015,
+            "percentile": 0.6,
+            "contribution_c": 0.06
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 0.2,
+            "contribution_c": 0.0
+          },
+          "ndvi": {
+            "value": 0.03,
+            "percentile": 3.7,
+            "contribution_c": -0.08
+          },
+          "elev_m": {
+            "value": 440.0,
+            "percentile": 94.7,
+            "contribution_c": -0.01
+          },
+          "dist_water_m": {
+            "value": 7538.8,
+            "percentile": 31.3,
+            "contribution_c": 0.0
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "supported",
+      "effect_c": 2.05,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_026_test_hypothesis_96eba9"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: higher built_frac",
+      "feature": "built_frac",
+      "direction": "higher",
+      "status": "supported",
+      "effect_c": 1.88,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_027_test_hypothesis_a924c3"
+    },
+    {
+      "step": 4,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower ndvi",
+      "feature": "ndvi",
+      "direction": "lower",
+      "status": "supported",
+      "effect_c": 1.46,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_028_test_hypothesis_eed8df"
+    },
+    {
+      "step": 5,
+      "type": "hypothesis_test",
+      "title": "Twin Test: higher bare_frac",
+      "feature": "bare_frac",
+      "direction": "higher",
+      "status": "supported",
+      "effect_c": 1.99,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_029_test_hypothesis_abbed4"
+    },
+    {
+      "step": 6,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower water_frac",
+      "feature": "water_frac",
+      "direction": "lower",
+      "status": "not_testable",
+      "effect_c": 0.0,
+      "p_value": 1.0,
+      "n_twins": 0,
+      "reason": "Not testable: Only 0 well-matched counterfactual twins found within covariate distance caliper (minimum 8 required).",
+      "call_id": "call_030_test_hypothesis_d8f67d"
+    },
+    {
+      "step": 7,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower grass_frac",
+      "feature": "grass_frac",
+      "direction": "lower",
+      "status": "supported",
+      "effect_c": 2.14,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_031_test_hypothesis_44e316"
+    },
+    {
+      "step": 8,
+      "type": "critic_review",
+      "title": "Meta Muse Wonder Scientific Review",
+      "model": "muse-wonder-1.0",
+      "call_id": "call_critic_5128",
+      "evaluations": [
+        {
+          "feature": "tree_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "built_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "ndvi",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "bare_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "grass_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        }
+      ]
+    }
+  ],
+  "work_card": {
+    "cell_id": 5128,
+    "centroid": [
+      75.787209,
+      26.989005
+    ],
+    "observed_heat": 49.8,
+    "excess_heat": 1.61,
+    "population": 1307.3,
+    "supported_causes": [
+      {
+        "feature": "tree_frac",
+        "direction": "lower",
+        "effect_c": 2.05,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_026_test_hypothesis_96eba9"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "built_frac",
+        "direction": "higher",
+        "effect_c": 1.88,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_027_test_hypothesis_a924c3"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "ndvi",
+        "direction": "lower",
+        "effect_c": 1.46,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_028_test_hypothesis_eed8df"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "bare_frac",
+        "direction": "higher",
+        "effect_c": 1.99,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_029_test_hypothesis_abbed4"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "grass_frac",
+        "direction": "lower",
+        "effect_c": 2.14,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_031_test_hypothesis_44e316"
+        ],
+        "confidence": "High"
+      }
+    ],
+    "rejected_hypotheses": [
+      {
+        "feature": "water_frac",
+        "direction": "lower",
+        "effect_c": 0.0,
+        "p_value": 1.0,
+        "n_twins": 0,
+        "reason": "Not testable: Only 0 well-matched counterfactual twins found within covariate distance caliper (minimum 8 required).",
+        "cited_call_ids": [
+          "call_030_test_hypothesis_d8f67d"
+        ]
+      }
+    ],
+    "fix_options": [
+      {
+        "linked_cause": "tree_frac",
+        "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+        "associated_effect": "Projected daytime cooling: -2.05\u00b0C. Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+      },
+      {
+        "linked_cause": "built_frac",
+        "intervention": "Cool Roofs & High-Albedo Surfaces: Apply reflective solar coatings (Solar Reflectance Index SRI > 78) to institutional, residential, and commercial roofs.",
+        "associated_effect": "Projected daytime cooling: -1.88\u00b0C. Reduces daytime solar heat absorption of building envelopes and decreases surface thermal radiation."
+      },
+      {
+        "linked_cause": "ndvi",
+        "intervention": "Connected Vegetated Corridors: Interlink neighborhood green patches to break up contiguous thermal hotspots.",
+        "associated_effect": "Projected daytime cooling: -1.46\u00b0C. Enhances daytime canopy connectivity and mitigates continuous concrete heat sinks."
+      },
+      {
+        "linked_cause": "bare_frac",
+        "intervention": "Arid Ground Cover & Dust Stabilization: Establish native xeriscape ground vegetation, permeable gravel, and mulch over exposed vacant plots.",
+        "associated_effect": "Projected daytime cooling: -1.99\u00b0C. Prevents intense daytime solar heat absorption on dry bare soil without high irrigation demand."
+      },
+      {
+        "linked_cause": "grass_frac",
+        "intervention": "Pocket Turf & Bioswales: Integrate vegetated perimeter buffer strips along roadways and pedestrian walkways.",
+        "associated_effect": "Projected daytime cooling: -2.14\u00b0C. Mitigates asphalt edge heating and reduces thermal reflection."
+      }
+    ],
+    "critic_result": {
+      "call_id": "call_critic_5128",
+      "model": "muse-wonder-1.0",
+      "evaluations": [
+        {
+          "feature": "tree_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "built_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "ndvi",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "bare_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "grass_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        }
+      ]
+    },
+    "caveats": [
+      "Observations reflect daytime Land Surface Temperature (LST) from Landsat 8/9 thermal infrared sensors (~10:30 AM local solar time).",
+      "Associations are empirically matched counterfactuals and do not constitute absolute lab-controlled causality.",
+      "Thermal resolution is 300m aggregated from Landsat Level-2 TIRS and Copernicus GLO-30 DEM."
+    ]
+  }
+}

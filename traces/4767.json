@@ -1,0 +1,241 @@
+{
+  "cell_id": 4767,
+  "rank": 24,
+  "priority_score": 63.0,
+  "centroid_lon": 75.777675,
+  "centroid_lat": 26.921346,
+  "observed_lst_c": 48.25,
+  "excess_lst_c": 0.06,
+  "population": 1050.0,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite & Geospatial Evidence Collected",
+      "details": {
+        "observed_lst_c": 48.25,
+        "predicted_lst_c": 48.19,
+        "excess_lst_c": 0.06,
+        "population": 1050.0,
+        "features": {
+          "built_frac": {
+            "value": 0.62,
+            "percentile": 95.8,
+            "contribution_c": -0.01
+          },
+          "tree_frac": {
+            "value": 0.1,
+            "percentile": 6.3,
+            "contribution_c": 0.04
+          },
+          "bare_frac": {
+            "value": 0.24,
+            "percentile": 6.1,
+            "contribution_c": 0.05
+          },
+          "grass_frac": {
+            "value": 0.05,
+            "percentile": 8.6,
+            "contribution_c": 0.03
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 0.2,
+            "contribution_c": 0.0
+          },
+          "ndvi": {
+            "value": 0.1,
+            "percentile": 17.4,
+            "contribution_c": -0.04
+          },
+          "elev_m": {
+            "value": 421.0,
+            "percentile": 70.0,
+            "contribution_c": -0.0
+          },
+          "dist_water_m": {
+            "value": 8454.2,
+            "percentile": 39.1,
+            "contribution_c": 0.0
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "rejected",
+      "effect_c": 0.4,
+      "p_value": 0.0004,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.40\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_140_test_hypothesis_0910bd"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: higher built_frac",
+      "feature": "built_frac",
+      "direction": "higher",
+      "status": "rejected",
+      "effect_c": 0.63,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.63\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_141_test_hypothesis_9de378"
+    },
+    {
+      "step": 4,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower ndvi",
+      "feature": "ndvi",
+      "direction": "lower",
+      "status": "rejected",
+      "effect_c": 0.55,
+      "p_value": 0.0003,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.55\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_142_test_hypothesis_68f382"
+    },
+    {
+      "step": 5,
+      "type": "hypothesis_test",
+      "title": "Twin Test: higher bare_frac",
+      "feature": "bare_frac",
+      "direction": "higher",
+      "status": "rejected",
+      "effect_c": 0.59,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.59\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_143_test_hypothesis_c8faef"
+    },
+    {
+      "step": 6,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower water_frac",
+      "feature": "water_frac",
+      "direction": "lower",
+      "status": "not_testable",
+      "effect_c": 0.0,
+      "p_value": 1.0,
+      "n_twins": 0,
+      "reason": "Not testable: Only 0 well-matched counterfactual twins found within covariate distance caliper (minimum 8 required).",
+      "call_id": "call_144_test_hypothesis_8bdf4c"
+    },
+    {
+      "step": 7,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower grass_frac",
+      "feature": "grass_frac",
+      "direction": "lower",
+      "status": "rejected",
+      "effect_c": 0.47,
+      "p_value": 0.0013,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.47\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_145_test_hypothesis_08dcfb"
+    },
+    {
+      "step": 8,
+      "type": "critic_review",
+      "title": "Meta Muse Wonder Scientific Review",
+      "model": "muse-wonder-1.0",
+      "call_id": "call_critic_4767",
+      "evaluations": []
+    }
+  ],
+  "work_card": {
+    "cell_id": 4767,
+    "centroid": [
+      75.777675,
+      26.921346
+    ],
+    "observed_heat": 48.25,
+    "excess_heat": 0.06,
+    "population": 1050.0,
+    "supported_causes": [],
+    "rejected_hypotheses": [
+      {
+        "feature": "tree_frac",
+        "direction": "lower",
+        "effect_c": 0.4,
+        "p_value": 0.0004,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.40\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_140_test_hypothesis_0910bd"
+        ]
+      },
+      {
+        "feature": "built_frac",
+        "direction": "higher",
+        "effect_c": 0.63,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.63\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_141_test_hypothesis_9de378"
+        ]
+      },
+      {
+        "feature": "ndvi",
+        "direction": "lower",
+        "effect_c": 0.55,
+        "p_value": 0.0003,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.55\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_142_test_hypothesis_68f382"
+        ]
+      },
+      {
+        "feature": "bare_frac",
+        "direction": "higher",
+        "effect_c": 0.59,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.59\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_143_test_hypothesis_c8faef"
+        ]
+      },
+      {
+        "feature": "water_frac",
+        "direction": "lower",
+        "effect_c": 0.0,
+        "p_value": 1.0,
+        "n_twins": 0,
+        "reason": "Not testable: Only 0 well-matched counterfactual twins found within covariate distance caliper (minimum 8 required).",
+        "cited_call_ids": [
+          "call_144_test_hypothesis_8bdf4c"
+        ]
+      },
+      {
+        "feature": "grass_frac",
+        "direction": "lower",
+        "effect_c": 0.47,
+        "p_value": 0.0013,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.47\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_145_test_hypothesis_08dcfb"
+        ]
+      }
+    ],
+    "fix_options": [],
+    "critic_result": {
+      "call_id": "call_critic_4767",
+      "model": "muse-wonder-1.0",
+      "evaluations": []
+    },
+    "caveats": [
+      "Observations reflect daytime Land Surface Temperature (LST) from Landsat 8/9 thermal infrared sensors (~10:30 AM local solar time).",
+      "Associations are empirically matched counterfactuals and do not constitute absolute lab-controlled causality.",
+      "Thermal resolution is 300m aggregated from Landsat Level-2 TIRS and Copernicus GLO-30 DEM."
+    ]
+  }
+}

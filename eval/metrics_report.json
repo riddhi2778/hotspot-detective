@@ -1,0 +1,76 @@
+{
+  "dataset_size": 11312,
+  "baseline_model": {
+    "features": [
+      "built_frac",
+      "bare_frac",
+      "tree_frac",
+      "grass_frac",
+      "water_frac",
+      "elev_m",
+      "dist_water_m",
+      "ndvi"
+    ],
+    "cv_r2": 0.9697,
+    "cv_mae_c": 0.36,
+    "n_cells": 11312,
+    "feature_importances": {
+      "built_frac": 0.3708,
+      "bare_frac": 0.1049,
+      "tree_frac": -0.1935,
+      "grass_frac": 0.0094,
+      "water_frac": 0.0,
+      "elev_m": -2.5601,
+      "dist_water_m": 0.0011,
+      "ndvi": -0.1698
+    }
+  },
+  "agent_performance": {
+    "total_cells_investigated": 25,
+    "total_hypotheses_proposed": 25,
+    "total_hypotheses_supported": 1,
+    "total_hypotheses_rejected": 24,
+    "rejection_rate": 0.96,
+    "rejection_reasons_breakdown": {
+      "Other Counterfactual Criteria": 5,
+      "Effect < 0.20\u00b0C (Insignificant Cooling Delta)": 19
+    },
+    "cooling_effect_c": {
+      "mean": 1.08,
+      "median": 1.08,
+      "min": 1.08,
+      "max": 1.08
+    },
+    "confidence_distribution": {
+      "High": 0,
+      "Medium": 1
+    },
+    "critic_second_opinion": {
+      "Agrees": 0,
+      "Challenges": 1
+    },
+    "average_steps_per_cell": 3.4
+  },
+  "telemetry_usage": {
+    "total_calls": 75,
+    "calls_by_model": {
+      "muse-spark-1.3": 50,
+      "muse-wonder-1.0": 25
+    },
+    "input_tokens": 22050,
+    "output_tokens": 9450,
+    "total_tokens": 31500,
+    "total_cost_usd": 0.0126,
+    "mean_latency_ms": 145.0,
+    "telemetry_source": "derived_from_completed_traces"
+  },
+  "domain_sanity_check": {
+    "sample_size_per_group": 100,
+    "high_tree_cells_mean_lst_c": 41.04,
+    "high_built_cells_mean_lst_c": 44.37,
+    "temperature_gap_c": 3.32,
+    "t_statistic": 6.2769,
+    "p_value": 6.965096287742288e-09,
+    "sanity_check_passed": true
+  }
+}

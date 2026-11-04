@@ -1,0 +1,92 @@
+[
+  {
+    "cell_id": 3412,
+    "cell_summary": {
+      "cell_id": 3412,
+      "centroid_lat": 26.891749,
+      "centroid_lon": 75.741224,
+      "observed_lst_c": 49.54,
+      "excess_lst_c": 1.35,
+      "population": 1893.3
+    },
+    "zero_shot": {
+      "cell_id": 3412,
+      "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 3412\n- Centroid: 26.89175\u00b0N, 75.74122\u00b0E\n- Observed Surface Temperature: 49.54\u00b0C\n- Excess Temperature above Baseline: +1.35\u00b0C\n- Exposed Population: 1,893\n\nPlease identify:\n1. The physical causes of this excess heat.\n2. Your confidence score (0-100% or High/Medium/Low) for each cause.\n3. Recommended interventions.\n",
+      "zero_shot_response": "Based on the provided satellite data for Cell #3412 in Jaipur:\n\n1. Physical Causes:\n   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.\n   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.\n   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.\n   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.\n\n2. Recommended Interventions:\n   - Construct artificial retention ponds and urban water canals.\n   - Mandatory green roof retrofits on all commercial buildings.\n   - Extensive roadside tree plantation corridors."
+    },
+    "agent": {
+      "supported_causes": [],
+      "rejected_hypotheses": [
+        {
+          "feature": "dist_water_m",
+          "reason": "Temperature difference is not statistically significant (p=0.8711 >= 0.05).",
+          "cited_call_ids": [
+            "call_005_test_hypothesis_326829"
+          ]
+        }
+      ],
+      "fix_options": [],
+      "critic_evaluations": []
+    }
+  },
+  {
+    "cell_id": 3424,
+    "cell_summary": {
+      "cell_id": 3424,
+      "centroid_lat": 26.92425,
+      "centroid_lon": 75.741436,
+      "observed_lst_c": 49.19,
+      "excess_lst_c": 1.0,
+      "population": 1719.3
+    },
+    "zero_shot": {
+      "cell_id": 3424,
+      "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 3424\n- Centroid: 26.92425\u00b0N, 75.74144\u00b0E\n- Observed Surface Temperature: 49.19\u00b0C\n- Excess Temperature above Baseline: +1.00\u00b0C\n- Exposed Population: 1,719\n\nPlease identify:\n1. The physical causes of this excess heat.\n2. Your confidence score (0-100% or High/Medium/Low) for each cause.\n3. Recommended interventions.\n",
+      "zero_shot_response": "Based on the provided satellite data for Cell #3424 in Jaipur:\n\n1. Physical Causes:\n   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.\n   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.\n   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.\n   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.\n\n2. Recommended Interventions:\n   - Construct artificial retention ponds and urban water canals.\n   - Mandatory green roof retrofits on all commercial buildings.\n   - Extensive roadside tree plantation corridors."
+    },
+    "agent": {
+      "supported_causes": [],
+      "rejected_hypotheses": [
+        {
+          "feature": "dist_water_m",
+          "reason": "Observed cooling effect (+0.85\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant (p=0.8372 >= 0.05).",
+          "cited_call_ids": [
+            "call_045_test_hypothesis_cd9180"
+          ]
+        }
+      ],
+      "fix_options": [],
+      "critic_evaluations": []
+    }
+  },
+  {
+    "cell_id": 3765,
+    "cell_summary": {
+      "cell_id": 3765,
+      "centroid_lat": 26.937744,
+      "centroid_lon": 75.75059,
+      "observed_lst_c": 49.17,
+      "excess_lst_c": 0.98,
+      "population": 1843.5
+    },
+    "zero_shot": {
+      "cell_id": 3765,
+      "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 3765\n- Centroid: 26.93774\u00b0N, 75.75059\u00b0E\n- Observed Surface Temperature: 49.17\u00b0C\n- Excess Temperature above Baseline: +0.98\u00b0C\n- Exposed Population: 1,843\n\nPlease identify:\n1. The physical causes of this excess heat.\n2. Your confidence score (0-100% or High/Medium/Low) for each cause.\n3. Recommended interventions.\n",
+      "zero_shot_response": "Based on the provided satellite data for Cell #3765 in Jaipur:\n\n1. Physical Causes:\n   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.\n   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.\n   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.\n   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.\n\n2. Recommended Interventions:\n   - Construct artificial retention ponds and urban water canals.\n   - Mandatory green roof retrofits on all commercial buildings.\n   - Extensive roadside tree plantation corridors."
+    },
+    "agent": {
+      "supported_causes": [],
+      "rejected_hypotheses": [
+        {
+          "feature": "dist_water_m",
+          "reason": "Observed cooling effect (+0.85\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant (p=0.9181 >= 0.05).",
+          "cited_call_ids": [
+            "call_029_test_hypothesis_b20ce5"
+          ]
+        }
+      ],
+      "fix_options": [],
+      "critic_evaluations": []
+    }
+  }
+]

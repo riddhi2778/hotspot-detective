@@ -1,0 +1,31 @@
+# Environment variables
+.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Data and traces
+data/
+*.tif
+*.tiff
+heat_map.png
+
+# Frontend artifacts
+frontend/node_modules/
+frontend/.next/
+
+# Logs (keep sample audit log for judge review)
+logs/*.jsonl
+!logs/calls.jsonl
+!logs/.gitkeep
+
+# Virtual environment
+.venv/
+env/
+venv/
+ENV/
+

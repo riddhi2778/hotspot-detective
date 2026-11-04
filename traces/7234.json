@@ -1,0 +1,290 @@
+{
+  "cell_id": 7234,
+  "rank": 11,
+  "priority_score": 1108.8,
+  "centroid_lon": 75.844204,
+  "centroid_lat": 26.92909,
+  "observed_lst_c": 48.85,
+  "excess_lst_c": 0.66,
+  "population": 1680.0,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite & Geospatial Evidence Collected",
+      "details": {
+        "observed_lst_c": 48.85,
+        "predicted_lst_c": 48.19,
+        "excess_lst_c": 0.66,
+        "population": 1680.0,
+        "features": {
+          "built_frac": {
+            "value": 0.66,
+            "percentile": 97.0,
+            "contribution_c": -0.01
+          },
+          "tree_frac": {
+            "value": 0.08,
+            "percentile": 2.9,
+            "contribution_c": 0.05
+          },
+          "bare_frac": {
+            "value": 0.22,
+            "percentile": 5.3,
+            "contribution_c": 0.05
+          },
+          "grass_frac": {
+            "value": 0.04,
+            "percentile": 4.5,
+            "contribution_c": 0.04
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 0.2,
+            "contribution_c": 0.0
+          },
+          "ndvi": {
+            "value": 0.08,
+            "percentile": 11.7,
+            "contribution_c": -0.05
+          },
+          "elev_m": {
+            "value": 438.0,
+            "percentile": 94.5,
+            "contribution_c": -0.01
+          },
+          "dist_water_m": {
+            "value": 2882.9,
+            "percentile": 4.6,
+            "contribution_c": 0.0
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "rejected",
+      "effect_c": 0.95,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.95\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_062_test_hypothesis_726d31"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: higher built_frac",
+      "feature": "built_frac",
+      "direction": "higher",
+      "status": "supported",
+      "effect_c": 1.16,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_063_test_hypothesis_3a46ae"
+    },
+    {
+      "step": 4,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower ndvi",
+      "feature": "ndvi",
+      "direction": "lower",
+      "status": "rejected",
+      "effect_c": 0.96,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Observed cooling effect (+0.96\u00b0C) is below policy threshold (1.0\u00b0C).",
+      "call_id": "call_064_test_hypothesis_374123"
+    },
+    {
+      "step": 5,
+      "type": "hypothesis_test",
+      "title": "Twin Test: higher bare_frac",
+      "feature": "bare_frac",
+      "direction": "higher",
+      "status": "supported",
+      "effect_c": 1.08,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_065_test_hypothesis_b0740a"
+    },
+    {
+      "step": 6,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower water_frac",
+      "feature": "water_frac",
+      "direction": "lower",
+      "status": "not_testable",
+      "effect_c": 0.0,
+      "p_value": 1.0,
+      "n_twins": 0,
+      "reason": "Not testable: Only 0 well-matched counterfactual twins found within covariate distance caliper (minimum 8 required).",
+      "call_id": "call_066_test_hypothesis_063981"
+    },
+    {
+      "step": 7,
+      "type": "hypothesis_test",
+      "title": "Twin Test: lower grass_frac",
+      "feature": "grass_frac",
+      "direction": "lower",
+      "status": "supported",
+      "effect_c": 1.2,
+      "p_value": 0.0001,
+      "n_twins": 25,
+      "reason": "Hypothesis statistically supported by counterfactual twin matching.",
+      "call_id": "call_067_test_hypothesis_be4144"
+    },
+    {
+      "step": 8,
+      "type": "critic_review",
+      "title": "Meta Muse Wonder Scientific Review",
+      "model": "muse-wonder-1.0",
+      "call_id": "call_critic_7234",
+      "evaluations": [
+        {
+          "feature": "built_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "bare_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "grass_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        }
+      ]
+    }
+  ],
+  "work_card": {
+    "cell_id": 7234,
+    "centroid": [
+      75.844204,
+      26.92909
+    ],
+    "observed_heat": 48.85,
+    "excess_heat": 0.66,
+    "population": 1680.0,
+    "supported_causes": [
+      {
+        "feature": "built_frac",
+        "direction": "higher",
+        "effect_c": 1.16,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_063_test_hypothesis_3a46ae"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "bare_frac",
+        "direction": "higher",
+        "effect_c": 1.08,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_065_test_hypothesis_b0740a"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "grass_frac",
+        "direction": "lower",
+        "effect_c": 1.2,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "cited_call_ids": [
+          "call_067_test_hypothesis_be4144"
+        ],
+        "confidence": "High"
+      }
+    ],
+    "rejected_hypotheses": [
+      {
+        "feature": "tree_frac",
+        "direction": "lower",
+        "effect_c": 0.95,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.95\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_062_test_hypothesis_726d31"
+        ]
+      },
+      {
+        "feature": "ndvi",
+        "direction": "lower",
+        "effect_c": 0.96,
+        "p_value": 0.0001,
+        "n_twins": 25,
+        "reason": "Observed cooling effect (+0.96\u00b0C) is below policy threshold (1.0\u00b0C).",
+        "cited_call_ids": [
+          "call_064_test_hypothesis_374123"
+        ]
+      },
+      {
+        "feature": "water_frac",
+        "direction": "lower",
+        "effect_c": 0.0,
+        "p_value": 1.0,
+        "n_twins": 0,
+        "reason": "Not testable: Only 0 well-matched counterfactual twins found within covariate distance caliper (minimum 8 required).",
+        "cited_call_ids": [
+          "call_066_test_hypothesis_063981"
+        ]
+      }
+    ],
+    "fix_options": [
+      {
+        "linked_cause": "built_frac",
+        "intervention": "Cool Roofs & High-Albedo Surfaces: Apply reflective solar coatings (Solar Reflectance Index SRI > 78) to institutional, residential, and commercial roofs.",
+        "associated_effect": "Projected daytime cooling: -1.16\u00b0C. Reduces daytime solar heat absorption of building envelopes and decreases surface thermal radiation."
+      },
+      {
+        "linked_cause": "bare_frac",
+        "intervention": "Arid Ground Cover & Dust Stabilization: Establish native xeriscape ground vegetation, permeable gravel, and mulch over exposed vacant plots.",
+        "associated_effect": "Projected daytime cooling: -1.08\u00b0C. Prevents intense daytime solar heat absorption on dry bare soil without high irrigation demand."
+      },
+      {
+        "linked_cause": "grass_frac",
+        "intervention": "Pocket Turf & Bioswales: Integrate vegetated perimeter buffer strips along roadways and pedestrian walkways.",
+        "associated_effect": "Projected daytime cooling: -1.20\u00b0C. Mitigates asphalt edge heating and reduces thermal reflection."
+      }
+    ],
+    "critic_result": {
+      "call_id": "call_critic_7234",
+      "model": "muse-wonder-1.0",
+      "evaluations": [
+        {
+          "feature": "built_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "bare_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        },
+        {
+          "feature": "grass_frac",
+          "verdict": "Agrees",
+          "rationale": "Statistically supported by counterfactual twin matching (N=25, p=0.0001). Consistent with daytime solar heating physics in Jaipur."
+        }
+      ]
+    },
+    "caveats": [
+      "Observations reflect daytime Land Surface Temperature (LST) from Landsat 8/9 thermal infrared sensors (~10:30 AM local solar time).",
+      "Associations are empirically matched counterfactuals and do not constitute absolute lab-controlled causality.",
+      "Thermal resolution is 300m aggregated from Landsat Level-2 TIRS and Copernicus GLO-30 DEM."
+    ]
+  }
+}
