@@ -1,0 +1,226 @@
+{
+  "cell_id": 4441,
+  "rank": 21,
+  "dataset_version": "observed-fbb88d2a93b3",
+  "data_mode": "observed",
+  "execution_mode": "offline_emulator",
+  "fallback_reason": "MODEL_API_KEY not configured",
+  "critic_execution_mode": null,
+  "priority_score": 2435.5,
+  "centroid_lon": 75.768794,
+  "centroid_lat": 26.94848,
+  "observed_lst_c": 47.781,
+  "baseline_lst_c": 45.77,
+  "residual_excess_lst_c": 2.01,
+  "city_median_lst_c": 45.6,
+  "excess_over_median_c": 2.18,
+  "excess_lst_c": 2.18,
+  "population": 1117.2,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite Clues & Baseline Gathered",
+      "details": {
+        "observed_lst_c": 47.781,
+        "predicted_lst_c": 45.77,
+        "excess_lst_c": 2.01,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 2.18,
+        "population": 1117.2,
+        "features": {
+          "built_frac": {
+            "value": 0.2278,
+            "percentile": 59.5,
+            "contribution_c": 0.36
+          },
+          "tree_frac": {
+            "value": 0.0,
+            "percentile": 15.4,
+            "contribution_c": 0.25
+          },
+          "bare_frac": {
+            "value": 0.0433,
+            "percentile": 91.0,
+            "contribution_c": -0.2
+          },
+          "grass_frac": {
+            "value": 0.69,
+            "percentile": 91.4,
+            "contribution_c": -0.28
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 48.3,
+            "contribution_c": 0.14
+          },
+          "ndvi": {
+            "value": 0.2589,
+            "percentile": 39.1,
+            "contribution_c": 0.6
+          },
+          "elev_m": {
+            "value": 442.5,
+            "percentile": 76.7,
+            "contribution_c": -0.48
+          },
+          "dist_water_m": {
+            "value": 315.0,
+            "percentile": 6.2,
+            "contribution_c": -0.36
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "supported",
+      "is_measured": true,
+      "effect_c": 2.58,
+      "p_value": 0.001,
+      "spatial_cluster_p_value": 0.02,
+      "n_twins": 20,
+      "max_abs_smd": 0.493,
+      "mean_abs_smd": 0.213,
+      "balance_passed": true,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Observational temperature association supported by 1,000-iteration Monte Carlo permutation test (p=0.0010, 1km-cluster p=0.0200, N_same=15, N_twins=20, max |SMD|=0.493, balance=acceptable); indicates matched observational association, not causal proof.",
+      "call_id": "call_060_test_hypothesis_9d5b37"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: High bare_frac",
+      "feature": "bare_frac",
+      "direction": "higher",
+      "status": "not_testable",
+      "is_measured": false,
+      "effect_c": null,
+      "p_value": null,
+      "spatial_cluster_p_value": null,
+      "n_twins": 0,
+      "max_abs_smd": null,
+      "mean_abs_smd": null,
+      "balance_passed": null,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Not testable: Only 0 comparable areas in the study area meet the 'higher' criteria (minimum 8 required).",
+      "call_id": "call_061_test_hypothesis_8ec0fe"
+    },
+    {
+      "step": 4,
+      "type": "work_card",
+      "title": "Validated Work Card Produced",
+      "card": {
+        "cell_id": 4441,
+        "centroid": [
+          75.768794,
+          26.94848
+        ],
+        "observed_heat": 47.781,
+        "excess_heat": 2.01,
+        "residual_excess_heat": 2.01,
+        "city_median_excess_heat": 2.18,
+        "population": 1117.2,
+        "dataset_version": "observed-fbb88d2a93b3",
+        "execution_mode": "offline_emulator",
+        "supported_causes": [
+          {
+            "feature": "tree_frac",
+            "effect_c": 2.58,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_060_test_hypothesis_9d5b37"
+            ],
+            "confidence": "High"
+          }
+        ],
+        "rejected_hypotheses": [],
+        "not_testable_hypotheses": [
+          {
+            "feature": "bare_frac",
+            "reason": "Not testable: Only 0 comparable areas in the study area meet the 'higher' criteria (minimum 8 required).",
+            "status": "not_testable",
+            "cited_call_ids": [
+              "call_061_test_hypothesis_8ec0fe"
+            ]
+          }
+        ],
+        "fix_options": [
+          {
+            "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+            "linked_cause": "tree_frac",
+            "associated_effect": "Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+          }
+        ],
+        "critic_result": null,
+        "evidence_validated": true,
+        "validation_errors": [],
+        "caveats": [
+          "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+          "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+          "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+          "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+        ]
+      }
+    }
+  ],
+  "work_card": {
+    "cell_id": 4441,
+    "centroid": [
+      75.768794,
+      26.94848
+    ],
+    "observed_heat": 47.781,
+    "excess_heat": 2.01,
+    "residual_excess_heat": 2.01,
+    "city_median_excess_heat": 2.18,
+    "population": 1117.2,
+    "dataset_version": "observed-fbb88d2a93b3",
+    "execution_mode": "offline_emulator",
+    "supported_causes": [
+      {
+        "feature": "tree_frac",
+        "effect_c": 2.58,
+        "p_value": 0.001,
+        "n_twins": 20,
+        "cited_call_ids": [
+          "call_060_test_hypothesis_9d5b37"
+        ],
+        "confidence": "High"
+      }
+    ],
+    "rejected_hypotheses": [],
+    "not_testable_hypotheses": [
+      {
+        "feature": "bare_frac",
+        "reason": "Not testable: Only 0 comparable areas in the study area meet the 'higher' criteria (minimum 8 required).",
+        "status": "not_testable",
+        "cited_call_ids": [
+          "call_061_test_hypothesis_8ec0fe"
+        ]
+      }
+    ],
+    "fix_options": [
+      {
+        "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+        "linked_cause": "tree_frac",
+        "associated_effect": "Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+      }
+    ],
+    "critic_result": null,
+    "evidence_validated": true,
+    "validation_errors": [],
+    "caveats": [
+      "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+      "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+      "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+      "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+    ]
+  },
+  "generated_at": "2026-12-13T17:19:06Z"
+}

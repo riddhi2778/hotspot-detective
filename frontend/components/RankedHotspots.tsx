@@ -1,23 +1,32 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  CellLike,
+  isFiniteNumber,
+  sortHotspots,
+  formatCellLocalityDisplay,
+} from "../utils/metrics";
 
-export interface CellSummary {
+export interface CellSummary extends CellLike {
   cell_id: number;
   centroid_lat: number;
   centroid_lon: number;
   observed_lst_c: number;
   baseline_lst_c: number;
+  residual_excess_lst_c?: number | null;
+  city_median_lst_c?: number | null;
+  excess_over_median_c?: number | null;
   excess_lst_c: number;
   population: number;
+  tree_frac?: number | null;
+  priority_score?: number;
   priority_rank: number;
-}
-
-export interface GazetteerEntry {
-  name: string;
-  lat: number;
-  lon: number;
-  full_address: string;
+  locality_name?: string | null;
+  locality_source?: string | null;
+  locality_match_type?: string | null;
+  locality_confidence?: string | null;
+  locality_status?: string | null;
 }
 
 interface RankedHotspotsProps {
@@ -25,7 +34,7 @@ interface RankedHotspotsProps {
   activeCellId: number | null;
   onSelectCell: (id: number) => void;
   isLoading: boolean;
-  gazetteer?: Record<string, GazetteerEntry>;
+  studyAreaMedianLstC?: number | null;
 }
 
 export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
@@ -33,29 +42,29 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
   activeCellId,
   onSelectCell,
   isLoading,
-  gazetteer = {},
+  studyAreaMedianLstC,
 }) => {
   const [rankingMode, setRankingMode] = useState<"people" | "heat">("people");
 
-  // Sort based on ranking mode
-  const sortedCells = [...cells].sort((a, b) => {
-    if (rankingMode === "people") {
-      const scoreA = a.excess_lst_c * a.population;
-      const scoreB = b.excess_lst_c * b.population;
-      return scoreB - scoreA;
-    }
-    return b.excess_lst_c - a.excess_lst_c;
-  });
+  const sortedCells = sortHotspots(cells, rankingMode);
 
-  // Maximum extra heat among cells for proportional bar
-  const maxExcess = Math.max(...cells.map((c) => c.excess_lst_c), 1.8);
+  const validExcesses = cells
+    .map((c) => c.excess_over_median_c ?? c.excess_lst_c)
+    .filter(isFiniteNumber);
+  const maxExcess = Math.max(...validExcesses, 1.0);
+
+  const resolvedMedian = isFiniteNumber(studyAreaMedianLstC)
+    ? studyAreaMedianLstC
+    : cells.find((c) => isFiniteNumber(c.city_median_lst_c))?.city_median_lst_c ?? null;
 
   return (
     <aside className="w-[320px] bg-white border-r border-[#E4E2DC] flex flex-col h-full shrink-0 select-none">
       {/* Header section with toggle */}
       <div className="p-3 border-b border-[#E4E2DC] space-y-2">
         <div className="text-[12px] font-semibold text-[#16181D]">
-          Ranked by {rankingMode === "people" ? "extra heat × residents" : "extra heat only"}
+          {rankingMode === "people"
+            ? "Top 25 priority hotspots (median excess × residents)"
+            : "Top 25 priority cells reordered by median excess"}
         </div>
         <div className="flex items-center p-0.5 rounded-[6px] border border-[#E4E2DC] bg-[#F7F6F3] text-[12px]">
           <button
@@ -78,16 +87,21 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
                 : "text-[#5B6068] hover:text-[#16181D]"
             }`}
           >
-            Heat only
+            Reorder 25 by heat
           </button>
         </div>
+        {rankingMode === "heat" && (
+          <div className="text-[11px] text-[#8A8F98] leading-tight">
+            Reorders the 25 population-prioritized cells only (not all study-area cells).
+          </div>
+        )}
       </div>
 
       {/* Table header */}
       <div className="grid grid-cols-12 px-3 py-1.5 border-b border-[#E4E2DC] text-[12px] text-[#8A8F98] font-medium bg-[#FAF9F6]">
-        <span className="col-span-1">#</span>
-        <span className="col-span-5">Area</span>
-        <span className="col-span-3 text-right">Extra heat</span>
+        <span className="col-span-2">{rankingMode === "people" ? "#" : "Sort"}</span>
+        <span className="col-span-4">Area</span>
+        <span className="col-span-3 text-right">Med. excess</span>
         <span className="col-span-3 text-right">Residents</span>
       </div>
 
@@ -100,9 +114,12 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
         ) : (
           sortedCells.map((c, idx) => {
             const isSelected = c.cell_id === activeCellId;
-            const gaz = gazetteer[String(c.cell_id)];
-            const areaName = gaz?.name || `Cell #${c.cell_id}`;
-            const barWidthPct = Math.min(100, Math.max(10, (c.excess_lst_c / maxExcess) * 100));
+            const loc = formatCellLocalityDisplay(c);
+            const medExcess = c.excess_over_median_c ?? c.excess_lst_c;
+            const hasExcess = isFiniteNumber(medExcess);
+            const barWidthPct = hasExcess
+              ? Math.min(100, Math.max(8, (Math.max(0, medExcess) / maxExcess) * 100))
+              : 0;
 
             return (
               <div
@@ -114,32 +131,39 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
                     : "hover:bg-[#F1EFEA] border-l-2 border-l-transparent"
                 }`}
               >
-                {/* Rank # */}
-                <span className="col-span-1 font-mono text-[#8A8F98]">
-                  {idx + 1}
+                {/* Rank / Sort index preserving true priority rank */}
+                <span className="col-span-2 font-mono text-[#8A8F98] text-[11px]">
+                  {rankingMode === "people" ? c.priority_rank : `${idx + 1} (P${c.priority_rank})`}
                 </span>
 
-                {/* Name */}
-                <span className="col-span-5 font-medium text-[#16181D] truncate pr-1">
-                  {areaName}
-                </span>
+                {/* Locality + distinct Cell ID */}
+                <div className="col-span-4 min-w-0 pr-1">
+                  <div className="font-medium text-[#16181D] truncate" title={loc.primaryLabel}>
+                    {loc.primaryLabel}
+                  </div>
+                  <div className="text-[10px] font-mono text-[#8A8F98] truncate">
+                    {loc.secondaryLabel}
+                  </div>
+                </div>
 
-                {/* Extra heat with thin amber bar */}
+                {/* Study-area median excess */}
                 <div className="col-span-3 flex flex-col items-end justify-center pr-1">
                   <span className="font-mono font-medium text-[#16181D]">
-                    +{c.excess_lst_c.toFixed(2)}
+                    {hasExcess ? `${medExcess >= 0 ? "+" : ""}${medExcess.toFixed(2)}` : "—"}
                   </span>
-                  <div className="w-full bg-[#E4E2DC] h-[2px] rounded-full mt-0.5 overflow-hidden flex justify-end">
-                    <div
-                      style={{ width: `${barWidthPct}%` }}
-                      className="bg-[#B54708] h-full"
-                    />
-                  </div>
+                  {hasExcess && (
+                    <div className="w-full bg-[#E4E2DC] h-[2px] rounded-full mt-0.5 overflow-hidden flex justify-end">
+                      <div
+                        style={{ width: `${barWidthPct}%` }}
+                        className="bg-[#B54708] h-full"
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Residents */}
                 <span className="col-span-3 text-right font-mono text-[#5B6068]">
-                  {Math.round(c.population).toLocaleString()}
+                  {isFiniteNumber(c.population) ? Math.round(c.population).toLocaleString() : "—"}
                 </span>
               </div>
             );
@@ -148,8 +172,10 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
       </div>
 
       {/* Footer note */}
-      <div className="p-2.5 border-t border-[#E4E2DC] text-[12px] text-[#8A8F98] bg-[#FAF9F6]">
-        Extra heat in °C above the 48.2 °C city baseline
+      <div className="p-2.5 border-t border-[#E4E2DC] text-[11px] text-[#8A8F98] bg-[#FAF9F6] leading-snug">
+        {resolvedMedian !== null
+          ? `Median excess (°C) above ${resolvedMedian.toFixed(2)} °C Jaipur Bounding-Box Study Area median (not official municipal boundary).`
+          : "Median excess (°C) above Jaipur Bounding-Box Study Area median (loading from backend)."}
       </div>
     </aside>
   );

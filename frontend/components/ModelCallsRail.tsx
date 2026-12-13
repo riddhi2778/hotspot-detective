@@ -3,101 +3,31 @@
 import React, { useState } from "react";
 import { ChevronRight, ChevronLeft } from "lucide-react";
 import { TelemetryCall } from "./LiveTelemetry";
+import { TelemetrySummary, formatTelemetryModeBadge } from "../utils/metrics";
 
 interface ModelCallsRailProps {
   calls: TelemetryCall[];
-  totalLogged: number;
+  telemetrySummary: TelemetrySummary;
   onViewAllSettings: () => void;
-  isLive?: boolean;
+  isStreaming?: boolean;
+  modeLabel?: string;
 }
 
 export const ModelCallsRail: React.FC<ModelCallsRailProps> = ({
   calls,
-  totalLogged,
+  telemetrySummary,
   onViewAllSettings,
-  isLive = false,
+  isStreaming = false,
+  modeLabel,
 }) => {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
 
-  // Fallback realistic calls if server hasn't populated all 73 yet
-  const displayCalls = calls.length > 0 ? calls : [
-    {
-      timestamp: "10:30:12",
-      call_id: "c-1",
-      model: "Muse Spark 1.3",
-      role: "Proposes a cause",
-      latency_ms: 1600,
-      input_tokens: 850,
-      output_tokens: 364,
-      total_tokens: 1214,
-      cost_usd: 0.00018,
-      tool_names: ["get_cell_evidence"],
-    },
-    {
-      timestamp: "10:30:14",
-      call_id: "c-2",
-      model: "Muse Spark 1.3",
-      role: "Runs the next test",
-      latency_ms: 2100,
-      input_tokens: 1040,
-      output_tokens: 502,
-      total_tokens: 1542,
-      cost_usd: 0.00023,
-      tool_names: ["test_hypothesis"],
-    },
-    {
-      timestamp: "10:30:16",
-      call_id: "c-3",
-      model: "Muse Spark 1.3",
-      role: "Reads the test result",
-      latency_ms: 1000,
-      input_tokens: 720,
-      output_tokens: 260,
-      total_tokens: 980,
-      cost_usd: 0.00015,
-      tool_names: ["get_twin_details"],
-    },
-    {
-      timestamp: "10:30:18",
-      call_id: "c-4",
-      model: "Muse Spark 1.3",
-      role: "Revises the hypothesis",
-      latency_ms: 1500,
-      input_tokens: 890,
-      output_tokens: 230,
-      total_tokens: 1120,
-      cost_usd: 0.00017,
-      tool_names: ["test_hypothesis"],
-    },
-    {
-      timestamp: "10:30:20",
-      call_id: "c-5",
-      model: "Muse Spark 1.3",
-      role: "Drafts the work card",
-      latency_ms: 2800,
-      input_tokens: 1420,
-      output_tokens: 614,
-      total_tokens: 2034,
-      cost_usd: 0.00031,
-      tool_names: ["submit_work_card"],
-    },
-    {
-      timestamp: "10:30:24",
-      call_id: "c-6",
-      model: "Muse Wonder",
-      role: "Critic review",
-      latency_ms: 3400,
-      input_tokens: 1650,
-      output_tokens: 650,
-      total_tokens: 2300,
-      cost_usd: 0.00035,
-      tool_names: ["peer_review_card"],
-    },
-  ];
-
-  const totalCallsCount = totalLogged > 0 ? totalLogged : 73;
-  const totalTokens = calls.reduce((acc, c) => acc + (c.total_tokens || 0), 0) || 64300;
-  const totalSeconds = (calls.reduce((acc, c) => acc + (c.latency_ms || 0), 0) / 1000) || 118;
+  const isUnavailable = telemetrySummary.state === "unavailable";
+  const displayCalls = calls;
+  const totalCallsCount = telemetrySummary.totalLogged;
+  const liveCallsCount = telemetrySummary.liveApiCalls;
+  const offlineCallsCount =
+    telemetrySummary.offlineEmulatorCalls + telemetrySummary.simulatedFallbackCalls;
 
   if (isCollapsed) {
     return (
@@ -125,8 +55,12 @@ export const ModelCallsRail: React.FC<ModelCallsRailProps> = ({
           <div className="text-[14px] font-semibold text-[#16181D]">
             Model calls
           </div>
-          <div className="text-[12px] text-[#8A8F98]">
-            {isLive ? "Live run in progress" : "Replay of a saved run"}
+          <div className={`text-[12px] ${isUnavailable ? "text-[#991B1B]" : "text-[#8A8F98]"}`}>
+            {isUnavailable
+              ? "Telemetry unavailable"
+              : isStreaming
+              ? "Agent run in progress…"
+              : modeLabel || "Telemetry audit log"}
           </div>
         </div>
 
@@ -142,40 +76,84 @@ export const ModelCallsRail: React.FC<ModelCallsRailProps> = ({
 
       {/* List */}
       <div className="flex-1 overflow-y-auto divide-y divide-[#E4E2DC]/50 p-1">
-        {displayCalls.map((c, idx) => {
-          const modelName = c.model?.includes("wonder") ? "Muse Wonder" : "Muse Spark 1.3";
-          const seconds = (c.latency_ms / 1000).toFixed(1);
-
-          return (
-            <div
-              key={c.call_id || idx}
-              className="p-2.5 hover:bg-[#F1EFEA]/60 rounded transition-colors text-[12px]"
-            >
-              <div className="flex items-center justify-between font-medium">
-                <span className="text-[#16181D]">{modelName}</span>
-                <span className="font-mono text-[#5B6068]">
-                  {c.total_tokens.toLocaleString()} tok
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-[#5B6068] mt-0.5">
-                <span className="truncate pr-1">{c.role}</span>
-                <span className="font-mono text-[#8A8F98] shrink-0">{seconds} s</span>
-              </div>
+        {isUnavailable ? (
+          <div className="p-4 text-center text-[12px] text-[#991B1B] space-y-1">
+            <div className="font-medium">Telemetry unavailable</div>
+            <div className="text-[11px] text-[#5B6068]">
+              {telemetrySummary.errorMessage || "Unable to fetch backend /calls endpoint."}
             </div>
-          );
-        })}
+          </div>
+        ) : displayCalls.length === 0 ? (
+          <div className="p-4 text-center text-[12px] text-[#8A8F98]">
+            No model invocations logged yet.
+          </div>
+        ) : (
+          displayCalls.map((c, idx) => {
+            const modelName = c.model?.includes("wonder") ? "Muse Wonder" : "Muse Spark 1.3";
+            const isLiveCall = c.execution_mode === "live_api" && c.is_live_api === true;
+            const modeBadge = formatTelemetryModeBadge(c.execution_mode, c.is_live_api);
+            const latencyLabel = isLiveCall ? `${(c.latency_ms / 1000).toFixed(1)} s` : "offline";
+            const tokenUnit = isLiveCall && c.token_source === "api_usage" ? "API tok" : "est. tok";
+
+            return (
+              <div
+                key={c.call_id || idx}
+                className="p-2.5 hover:bg-[#F1EFEA]/60 rounded transition-colors text-[12px]"
+              >
+                <div className="flex items-center justify-between font-medium gap-1">
+                  <span className="text-[#16181D] truncate">{modelName}</span>
+                  <span
+                    className={`font-mono text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${
+                      isLiveCall
+                        ? "bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]"
+                        : c.execution_mode === "simulated_fallback"
+                        ? "bg-[#FFF7ED] border-[#FDBA74] text-[#9A3412]"
+                        : "bg-[#F7F6F3] border-[#E4E2DC] text-[#5B6068]"
+                    }`}
+                  >
+                    {modeBadge}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[#5B6068] mt-0.5">
+                  <span className="truncate pr-1">{c.role}</span>
+                  <span className="font-mono text-[#8A8F98] shrink-0">
+                    {(c.total_tokens || 0).toLocaleString()} {tokenUnit} · {latencyLabel}
+                  </span>
+                </div>
+                {c.fallback_reason && (
+                  <div className="text-[10px] text-[#9A3412] truncate mt-0.5" title={c.fallback_reason}>
+                    Fallback: {c.fallback_reason}
+                  </div>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
 
       {/* Totals Footer */}
       <div className="p-3 border-t border-[#E4E2DC] bg-[#FAF9F6] space-y-2 text-[12px]">
-        <div className="flex items-center justify-between font-medium text-[#16181D]">
-          <span>Total: {totalCallsCount} calls</span>
-          <span className="font-mono text-[#5B6068]">{totalTokens.toLocaleString()} tok</span>
-        </div>
-        <div className="flex items-center justify-between text-[#8A8F98] font-mono">
-          <span>Run duration</span>
-          <span>{Math.round(totalSeconds)} s</span>
-        </div>
+        {isUnavailable ? (
+          <div className="text-[11px] text-[#991B1B] font-medium">
+            Totals unavailable while /calls is unreachable.
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between font-medium text-[#16181D]">
+              <span>Total: {totalCallsCount} logged</span>
+              <span className="font-mono text-[11px] text-[#5B6068]">
+                ${telemetrySummary.liveCostUsd.toFixed(4)} live
+              </span>
+            </div>
+            <div className="flex items-center justify-between text-[#8A8F98] font-mono text-[11px]">
+              <span>{liveCallsCount} live · {offlineCallsCount} offline</span>
+              <span>
+                {telemetrySummary.actualApiTokens.toLocaleString()} API /{" "}
+                {telemetrySummary.estimatedOfflineTokens.toLocaleString()} est.
+              </span>
+            </div>
+          </>
+        )}
 
         <div className="pt-1 border-t border-[#E4E2DC]/60">
           <button
@@ -183,7 +161,7 @@ export const ModelCallsRail: React.FC<ModelCallsRailProps> = ({
             onClick={onViewAllSettings}
             className="text-[12px] font-medium text-[#B54708] hover:underline cursor-pointer block"
           >
-            View all {totalCallsCount}
+            {isUnavailable ? "View telemetry & settings" : `View all ${totalCallsCount}`}
           </button>
         </div>
       </div>

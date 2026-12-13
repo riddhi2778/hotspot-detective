@@ -48,7 +48,42 @@ def test_telemetry_logging(tmp_path, monkeypatch):
         assert logged["latency_ms"] == 350.5
         assert logged["tool_names"] == ["get_cell_evidence"]
         assert logged["cell_id"] == 42
+        assert logged["is_live_api"] is True
+        assert logged["token_source"] == "api_usage"
+        assert logged["actual_api_total_tokens"] == 165
+        assert logged["estimated_tokens"] == 0
         assert "timestamp" in logged
+
+
+def test_telemetry_distinguishes_offline_estimates_and_redacts_secrets(tmp_path, monkeypatch):
+    """Ensure offline/fallback calls log estimated_tokens (not actual API tokens), dataset_version, and redact keys."""
+    test_log_file = tmp_path / "calls.jsonl"
+    monkeypatch.setattr(config, "CALLS_LOG_PATH", test_log_file)
+    monkeypatch.setattr(config, "LOGS_DIR", tmp_path)
+    monkeypatch.setenv(config.MODEL_ENV_KEY_NAME, "super_secret_meta_key_abc123")
+
+    rec = llm.log_call_telemetry(
+        model=config.MODEL_SPARK,
+        role="agent_loop_fallback",
+        input_tokens=300,
+        output_tokens=90,
+        latency_ms=0.0,
+        tool_names=["test_hypothesis"],
+        cost_usd=0.99,  # Must be forced to 0.0 for non-live calls
+        cell_id=4220,
+        execution_mode="simulated_fallback",
+        fallback_reason="Auth failed using super_secret_meta_key_abc123 and Bearer abcdefg12345",
+        dataset_version="observed-fbb88d2a93b3",
+    )
+
+    assert rec["is_live_api"] is False
+    assert rec["cost_usd"] == 0.0
+    assert rec["token_source"] == "estimated_offline"
+    assert rec["actual_api_total_tokens"] == 0
+    assert rec["estimated_tokens"] == 390
+    assert rec["dataset_version"] == "observed-fbb88d2a93b3"
+    assert "super_secret_meta_key_abc123" not in rec["fallback_reason"]
+    assert "abcdefg12345" not in rec["fallback_reason"]
 
 @pytest.mark.skipif(
     not os.environ.get(config.MODEL_ENV_KEY_NAME)

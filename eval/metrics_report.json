@@ -1,76 +1,353 @@
 {
+  "dataset_version": "observed-fbb88d2a93b3",
+  "data_mode": "observed",
   "dataset_size": 11312,
+  "provenance_summary": {
+    "data_mode": "observed",
+    "dataset_version": "observed-fbb88d2a93b3",
+    "generated_at_utc": "2026-12-13T10:08:17.817353+00:00",
+    "crs": "EPSG:32643",
+    "cell_size_m": 300,
+    "total_cells_exported": 11312,
+    "landsat_scene_count": 16,
+    "landsat_date_range_queried": "2026-04-01/2026-06-15",
+    "landsat_acquisition_range": [
+      "2026-04-06T05:25:25.422470Z",
+      "2026-06-09T05:24:54.920325Z"
+    ],
+    "supporting_historical_sources": {
+      "esa_worldcover": {
+        "collection": "esa-worldcover",
+        "scene_or_asset_ids": [
+          "ESA_WorldCover_10m_2021_v200_N27E075",
+          "ESA_WorldCover_10m_2021_v200_N24E075"
+        ],
+        "temporal_coverage_periods": [
+          {
+            "start_datetime": "2021-01-01T00:00:00.000000Z",
+            "end_datetime": "2021-12-31T23:59:59.000000Z"
+          },
+          {
+            "start_datetime": "2021-01-01T00:00:00.000000Z",
+            "end_datetime": "2021-12-31T23:59:59.000000Z"
+          }
+        ],
+        "product_release_dates": [
+          "2023-04-06T16:32:58.125557Z",
+          "2023-04-06T16:15:05.464128Z"
+        ],
+        "contemporary_with_2026_lst": false
+      },
+      "cop_dem_glo_30": {
+        "collection": "cop-dem-glo-30",
+        "scene_or_asset_ids": [
+          "Copernicus_DSM_COG_10_N27_00_E075_00_DEM",
+          "Copernicus_DSM_COG_10_N26_00_E075_00_DEM"
+        ],
+        "product_release_dates": [
+          "2021-04-22T00:00:00Z",
+          "2021-04-22T00:00:00Z"
+        ],
+        "contemporary_with_2026_lst": false
+      },
+      "worldpop": {
+        "product": "Global_2000_2020_1km Population Density (2020 IND, ind_pd_2020_1km.tif)",
+        "reference_year": 2020,
+        "contemporary_with_2026_lst": false
+      }
+    },
+    "quality_validation": {
+      "status": "passed",
+      "thresholds": {
+        "max_feature_missing_pct": 5.0,
+        "min_cell_retention_pct": 90.0,
+        "lst_plausible_celsius_range": [
+          10.0,
+          70.0
+        ],
+        "elev_plausible_meters_range": [
+          -100.0,
+          6000.0
+        ]
+      },
+      "cell_retention_pct": 100.0,
+      "duplicate_cell_ids": 0,
+      "missing_pct_by_column": {
+        "cell_id": 0.0,
+        "centroid_lon": 0.0,
+        "centroid_lat": 0.0,
+        "pop": 0.0,
+        "lst_c": 0.0,
+        "ndvi": 0.0,
+        "tree_frac": 0.0,
+        "grass_frac": 0.0,
+        "built_frac": 0.0,
+        "bare_frac": 0.0,
+        "water_frac": 0.0,
+        "elev_m": 0.0,
+        "dist_water_m": 0.0,
+        "geometry_wkt": 0.0,
+        "data_mode": 0.0
+      }
+    }
+  },
   "baseline_model": {
+    "study_area_label": "Jaipur Bounding-Box Study Area (BBOX_WGS84, not official municipal boundary)",
     "features": [
       "built_frac",
-      "bare_frac",
       "tree_frac",
+      "bare_frac",
       "grass_frac",
       "water_frac",
+      "ndvi",
       "elev_m",
-      "dist_water_m",
-      "ndvi"
+      "dist_water_m"
     ],
-    "cv_r2": 0.9697,
-    "cv_mae_c": 0.36,
     "n_cells": 11312,
+    "random_cv_method": "5-fold KFold with StandardScaler + RidgeCV inside each fold pipeline",
+    "random_cv_r2": 0.736,
+    "random_cv_mae_c": 1.061,
+    "random_cv_r2_folds": [
+      0.7449,
+      0.7529,
+      0.7053,
+      0.7656,
+      0.7111
+    ],
+    "random_cv_mae_folds": [
+      1.04,
+      1.054,
+      1.071,
+      1.06,
+      1.082
+    ],
+    "spatial_cv_method": "5-region contiguous spatial GroupKFold",
+    "contiguous_spatial_cv_r2": 0.3857,
+    "contiguous_spatial_cv_mae_c": 1.272,
+    "contiguous_spatial_cv_r2_folds": [
+      0.0762,
+      0.7816,
+      0.4228,
+      0.4303,
+      0.2176
+    ],
+    "contiguous_spatial_cv_mae_folds": [
+      1.5,
+      1.195,
+      1.487,
+      0.989,
+      1.189
+    ],
+    "checkerboard_spatial_cv_r2": 0.7014,
+    "checkerboard_spatial_cv_mae_c": 1.087,
+    "checkerboard_spatial_cv_r2_folds": [
+      0.7786,
+      0.6522,
+      0.6975,
+      0.6871,
+      0.6917
+    ],
+    "checkerboard_spatial_cv_mae_folds": [
+      0.917,
+      1.087,
+      1.058,
+      1.044,
+      1.328
+    ],
+    "residual_morans_i": 0.6319,
+    "geographic_generalization_gap_r2": 0.3503,
     "feature_importances": {
-      "built_frac": 0.3708,
-      "bare_frac": 0.1049,
-      "tree_frac": -0.1935,
-      "grass_frac": 0.0094,
-      "water_frac": 0.0,
-      "elev_m": -2.5601,
-      "dist_water_m": 0.0011,
-      "ndvi": -0.1698
-    }
+      "built_frac": -1.6386,
+      "tree_frac": -0.5061,
+      "bare_frac": -0.2978,
+      "grass_frac": -0.1614,
+      "water_frac": -1.252,
+      "ndvi": -1.5889,
+      "elev_m": -0.6708,
+      "dist_water_m": 0.3217
+    },
+    "collinearity_and_spec_diagnostics": {
+      "feature_vifs": {
+        "built_frac": 2.33,
+        "tree_frac": 1.68,
+        "bare_frac": 1.08,
+        "grass_frac": 1.61,
+        "water_frac": 1.09,
+        "ndvi": 2.51,
+        "elev_m": 1.26,
+        "dist_water_m": 1.29
+      },
+      "unmodeled_wc_frac_summary": {
+        "mean": 0.3386,
+        "median": 0.2566,
+        "max": 1.0,
+        "corr_with_lst_c": 0.3495
+      },
+      "specification_comparison": {
+        "baseline_8_features": {
+          "n_cells": 11312,
+          "in_sample_r2": 0.7376,
+          "standardized_coefs": {
+            "built_frac": -1.6386,
+            "tree_frac": -0.5061,
+            "bare_frac": -0.2978,
+            "grass_frac": -0.1614,
+            "water_frac": -1.252,
+            "ndvi": -1.5889,
+            "elev_m": -0.6708,
+            "dist_water_m": 0.3217
+          }
+        },
+        "with_unmodeled_wc_frac": {
+          "n_cells": 11312,
+          "in_sample_r2": 0.7376,
+          "standardized_coefs": {
+            "built_frac": -0.7422,
+            "tree_frac": -0.1203,
+            "bare_frac": -0.1937,
+            "grass_frac": 0.4622,
+            "water_frac": -1.0845,
+            "ndvi": -1.5882,
+            "elev_m": -0.6708,
+            "dist_water_m": 0.3216,
+            "unmodeled_wc_frac": 0.7905
+          }
+        },
+        "built_as_omitted_reference": {
+          "n_cells": 11312,
+          "in_sample_r2": 0.7376,
+          "standardized_coefs": {
+            "tree_frac": 0.1998,
+            "bare_frac": -0.1077,
+            "grass_frac": 0.9789,
+            "water_frac": -0.9462,
+            "ndvi": -1.5887,
+            "elev_m": -0.6709,
+            "dist_water_m": 0.3216,
+            "unmodeled_wc_frac": 1.4452
+          }
+        },
+        "urban_subset_pop_ge_300": {
+          "n_cells": 3757,
+          "in_sample_r2": 0.5573,
+          "standardized_coefs": {
+            "built_frac": -0.8836,
+            "tree_frac": -0.6489,
+            "bare_frac": -0.0366,
+            "grass_frac": 0.0765,
+            "water_frac": -0.5675,
+            "ndvi": -0.6814,
+            "elev_m": -0.4079,
+            "dist_water_m": 0.2636
+          }
+        }
+      },
+      "source_limitation": "Exported dataset includes 5 WorldCover classes (10, 30, 50, 60, 80); omitted WorldCover classes (predominantly class 20 shrubland and class 40 cropland) are combined in exact residual unmodeled_wc_frac and cannot be split separately without modifying the raster pipeline or cells.parquet."
+    },
+    "study_area_baseline_stats": {
+      "study_area_label": "Jaipur Bounding-Box Study Area (BBOX_WGS84, not official municipal boundary)",
+      "n_cells": 11312,
+      "study_area_mean_lst_c": 45.75,
+      "study_area_median_lst_c": 45.6,
+      "urban_pop_ge_300_count": 3757,
+      "urban_pop_ge_300_median_lst_c": 44.68,
+      "periurban_pop_lt_300_count": 7555,
+      "periurban_pop_lt_300_median_lst_c": 46.49,
+      "interpretation_note": "Peri-urban and dry cropland/shrubland cells within the rectangular bounding box raise the study-area median LST and influence land-cover contrasts relative to the denser urban core."
+    },
+    "interpretation_notes": [
+      "Geographic generalization under contiguous spatial blocking is substantially weaker than random 5-fold CV suggests due to spatial clustering of urban form and temperature.",
+      "Significant positive residual spatial autocorrelation (Moran's I) remains, indicating omitted spatially varying drivers.",
+      "Study-area metrics cover config.BBOX_WGS84 (Jaipur bounding box including peri-urban/agricultural cells), not an official municipal boundary.",
+      "Ridge standardized coefficients and spatial-block bootstrap confidence intervals describe observational associations, not causal intervention forecasts."
+    ]
   },
   "agent_performance": {
     "total_cells_investigated": 25,
-    "total_hypotheses_proposed": 25,
-    "total_hypotheses_supported": 1,
-    "total_hypotheses_rejected": 24,
-    "rejection_rate": 0.96,
-    "rejection_reasons_breakdown": {
-      "Other Counterfactual Criteria": 5,
-      "Effect < 0.20\u00b0C (Insignificant Cooling Delta)": 19
+    "skipped_stale_traces": 0,
+    "timeline_vs_work_card_mismatches": [],
+    "execution_modes": {
+      "offline_emulator": 25
     },
-    "cooling_effect_c": {
-      "mean": 1.08,
-      "median": 1.08,
-      "min": 1.08,
-      "max": 1.08
+    "test_methodology": "1,000-iteration Monte Carlo permutation test + 1 km spatial-cluster sensitivity + confounder SMD balance prerequisites",
+    "total_hypotheses_proposed": 47,
+    "total_testable_hypotheses": 30,
+    "total_hypotheses_supported": 18,
+    "total_hypotheses_rejected": 12,
+    "total_hypotheses_not_testable": 17,
+    "support_rate_all": 0.383,
+    "support_rate_among_testable": 0.6,
+    "rejection_rate_among_testable": 0.4,
+    "untestable_rate_all": 0.3617,
+    "rejection_reasons_breakdown": {
+      "Below Effect Threshold (< 1.0\u00b0C) & Permutation p >= 0.05": 7,
+      "Observed Contrast Below Policy Threshold (< 1.0\u00b0C)": 2,
+      "Permutation Test p >= 0.05 (Not Significant)": 2,
+      "Below Effect Threshold (< 1.0\u00b0C) & Fails 1 km Spatial Declustered Permutation (cluster p >= 0.05)": 1
+    },
+    "not_testable_reasons_breakdown": {
+      "Exogenous / Fixed Topographic Control (Not Actionable Lever)": 7,
+      "Insufficient Comparable Cells / Twins (N < 8)": 7,
+      "Post-Match Confounder Balance Prerequisite Failed (High |SMD|)": 3
+    },
+    "balance_quality_across_tested_hypotheses": {
+      "good_max_smd_le_0_25": 12,
+      "acceptable_max_smd_0_25_to_0_50": 13,
+      "marginal_max_smd_0_50_to_1_00": 5,
+      "failed_or_missing": 0
+    },
+    "associated_contrast_c": {
+      "mean": 2.6861,
+      "median": 2.35,
+      "min": 1.03,
+      "max": 5.73,
+      "interpretation": "Observed matched-cell temperature contrast in \u00b0C (association only, not verified causal cooling outcome)."
     },
     "confidence_distribution": {
-      "High": 0,
-      "Medium": 1
+      "High": 10,
+      "Medium": 8
+    },
+    "critic_execution_modes": {
+      "not_run_rank_gt_10_cutoff": 15,
+      "offline_emulator": 5,
+      "skipped": 5
     },
     "critic_second_opinion": {
-      "Agrees": 0,
+      "Agrees": 5,
       "Challenges": 1
     },
-    "average_steps_per_cell": 3.4
+    "average_steps_per_cell": 4.28
   },
   "telemetry_usage": {
-    "total_calls": 75,
+    "total_calls": 620,
+    "live_api_calls": 0,
+    "offline_emulator_calls": 620,
+    "simulated_fallback_calls": 0,
+    "other_or_legacy_calls": 0,
     "calls_by_model": {
-      "muse-spark-1.3": 50,
-      "muse-wonder-1.0": 25
+      "muse-spark-1.3": 567,
+      "muse-wonder-1.0": 53
     },
-    "input_tokens": 22050,
-    "output_tokens": 9450,
-    "total_tokens": 31500,
-    "total_cost_usd": 0.0126,
-    "mean_latency_ms": 145.0,
-    "telemetry_source": "derived_from_completed_traces"
+    "calls_by_execution_mode": {
+      "offline_emulator": 620
+    },
+    "actual_api_input_tokens": 0,
+    "actual_api_output_tokens": 0,
+    "actual_api_tokens": 0,
+    "estimated_offline_tokens": 368653,
+    "live_cost_usd": 0.0,
+    "live_mean_latency_ms": null,
+    "offline_mean_local_ms": 0.0,
+    "telemetry_source": "logs/calls.jsonl"
   },
   "domain_sanity_check": {
     "sample_size_per_group": 100,
-    "high_tree_cells_mean_lst_c": 41.04,
-    "high_built_cells_mean_lst_c": 44.37,
-    "temperature_gap_c": 3.32,
-    "t_statistic": 6.2769,
-    "p_value": 6.965096287742288e-09,
-    "sanity_check_passed": true
+    "high_tree_cells_mean_lst_c": 41.26,
+    "high_built_cells_mean_lst_c": 44.59,
+    "temperature_gap_c": 3.33,
+    "t_statistic": 17.1849,
+    "p_value": 6.9348048318606325e-34,
+    "sanity_check_passed": true,
+    "note": "Observational temperature contrast across land-cover extremes; does not imply isolated causality (omitted cropland/shrubland classes 20/40 are warmer in Apr-Jun imagery)."
   }
 }

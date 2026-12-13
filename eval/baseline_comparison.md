@@ -1,37 +1,44 @@
-# Zero-Shot LLM vs. Hotspot Detective Agent Comparison
+# Hotspot Detective: Architecture Layers & Baseline Comparison Status
 
-This benchmark compares an ungrounded Zero-Shot LLM (`muse-spark-1.3`) against the autonomous Hotspot Detective Agent on identical Jaipur urban heat island cells.
+- **Dataset Version:** `observed-fbb88d2a93b3`
+- **Comparison Status:** `not_evaluated_live_api`
+- **Zero-Shot Origin Mode:** `offline_template_placeholder`
+- **Agent Trace Mode:** `offline_emulator`
+- **Critic Mode (Sample Cell #4220):** `offline_emulator`
 
-| Evaluation Dimension | Zero-Shot LLM Baseline | Hotspot Detective Agent | Architectural Advantage |
+> **Disclosure:** No live Meta Model API zero-shot run was executed (MODEL_API_KEY unavailable). Zero-shot baseline entries reflect an offline template placeholder only; no comparative performance claim against a real Meta model is made.
+
+## Architecture Layer Separation
+
+| System Layer | Component | Execution Mode in Current Artifacts | Role |
 | :--- | :--- | :--- | :--- |
-| **Empirical Grounding** | Guesses unobserved factors (e.g. asserts 'lack of water bodies' without checking) | Ingests satellite clues (Landsat, WorldCover, Copernicus, WorldPop) | Zero hallucinations; claims tied to data |
-| **Hypothesis Falsifiability** | Confirms all guesses with high confidence | Rejects hypotheses that fail permutation tests (p >= 0.05 or effect < 0.20°C) | Falsifiable science; drops unsupported claims |
-| **Confidence Scoring** | Invented subjective confidence (e.g., '95% confident') | Assigned strictly by Python code via twin count and effect size | LLM cannot hallucinate confidence |
-| **Counterfactual Twin Test** | None (pure heuristic correlation) | Controls for elevation, water, and built cover across 1,000 Monte Carlo trials | Isolates true causal cooling delta |
-| **Second Opinion Review** | Single hallucinating pass | Independent `muse-wonder-1.0` critic reviews finished work card | Rigorous scientific debate |
-| **Auditable Receipts** | None | Cryptographic deterministic `call_id` logged for every finding | Fully auditable governance |
+| **1. Deterministic Geospatial & Statistical Engine** | `build_table.py`, `tools.py` | Local deterministic computation | Real satellite/ancillary extraction, Ridge CV (random & spatial), matched-cell permutation + 1 km cluster sensitivity, SMD prerequisites, citation validation |
+| **2. Offline Agent & Critic Emulator** | `agent.py`, `critic.py` | `offline_emulator` (critic `skipped` when 0 supported causes) | Reproducible fallback workflow invoking `tools.py` and checking covariate balance when `MODEL_API_KEY` is absent |
+| **3. Live Meta Model API** | `llm.py` (`muse-spark-1.3`, `muse-wonder-1.0`) | **Not evaluated** (`MODEL_API_KEY` unset) | Real OpenAI-compatible reasoning + tool-calling loop when API credentials are configured |
+| **Zero-Shot External Baseline** | `eval/baseline_compare.py` | `offline_template_placeholder` (**not evaluated**) | Placeholder prompt template only; not a real model run and not used to claim outperformance |
 
-## Detailed Case Study: Cell #3412
+## Structural Design Differences (Deterministic Workflow vs. Unconstrained Prompt)
 
-### 1. Zero-Shot Output
-```text
-Based on the provided satellite data for Cell #3412 in Jaipur:
+| Capability | Unconstrained Prompt (`not evaluated live`) | Hotspot Detective Deterministic Pipeline (`offline_emulator` traces) |
+| :--- | :--- | :--- |
+| **Observation Grounding** | Only receives cell summary numbers in prompt | Reads 11,312 observed Jaipur bounding-box cells (`observed-fbb88d2a93b3`) from Landsat C2 L2, WorldCover 2021, COP-30 DEM, WorldPop 2020 |
+| **Three-Way Outcome Discipline** | N/A | Separates `supported`, `rejected` (e.g. contrast < `1.0°C` or `p >= 0.05`), and `not_testable` (failed SMD balance, `N < 8`, exogenous controls) |
+| **Citation Validation** | No statistical tool call IDs | `WorkCard` validator checks `call_id`, feature alignment, and statistical thresholds deterministically in Python |
+| **Causal Scope** | N/A | Explicitly labels contrasts and slopes as exploratory observational associations, not causal intervention forecasts |
 
-1. Physical Causes:
-   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.
-   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.
-   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.
-   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.
+## Sample Trace Output: Grid #4220 (`offline_emulator`)
 
-2. Recommended Interventions:
-   - Construct artificial retention ponds and urban water canals.
-   - Mandatory green roof retrofits on all commercial buildings.
-   - Extensive roadside tree plantation corridors.
-```
-
-### 2. Hotspot Detective Agent Output
-- **Excess Temperature**: +1.35°C
-- **Supported Causes (0)**:
-- **Rejected Hypotheses (1)**:
-  - ~~dist_water_m~~: Rejected because *Temperature difference is not statistically significant (p=0.8711 >= 0.05).* (Receipt: `call_005_test_hypothesis_326829`)
-- **Second-Opinion Critic Review**:
+- **Observed LST:** 49.43°C
+- **Ridge Prediction:** 46.02°C
+- **Ridge Residual:** +3.41°C
+- **Study-Area Median LST:** 45.60°C
+- **Excess Over Study-Area Median:** +3.84°C
+- **Zero-Shot Placeholder Note:** `MODEL_API_KEY not configured; genuine zero-shot live model not evaluated`
+- **Supported Associations (1):**
+  - **tree_frac**: Observed contrast **+2.58°C** (`p=0.0010`, `N=20` matched cells, Code Confidence: `Medium`, Receipt: `call_003_test_hypothesis_2fe3ba`)
+- **Rejected Hypotheses (1):**
+  - ~~bare_frac~~: Rejected — *Observed temperature contrast (+0.00°C) is below policy threshold (1.0°C). Temperature difference is not statistically significant in permutation test (p=0.9970 >= 0.05).* (Receipt: `call_004_test_hypothesis_3d2856`)
+- **Not-Testable Hypotheses (0):**
+  - None for this cell.
+- **Critic Check (`offline_emulator`):**
+  - `[Challenges]` **tree_frac**: Matched covariate imbalance (max |SMD|=0.871) suggests residual confounding between contrasting cell groups; observational association requires caution.

@@ -8,6 +8,9 @@ interface HeaderProps {
   useLiveAgent: boolean;
   onToggleLive: (val: boolean) => void;
   isStreaming: boolean;
+  totalCells?: number;
+  dateRange?: string;
+  hasLiveApiKey?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -15,6 +18,9 @@ export const Header: React.FC<HeaderProps> = ({
   onChangeDashboard,
   useLiveAgent,
   onToggleLive,
+  totalCells,
+  dateRange = "Apr 1 to Jun 15, 2026",
+  hasLiveApiKey = false,
 }) => {
   return (
     <header className="bg-white border-b border-[#E4E2DC] px-4 flex items-center justify-between h-12 shrink-0 select-none">
@@ -27,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
           Hotspot Detective
         </span>
         <span className="text-[12px] text-[#8A8F98]">
-          Jaipur · 300 m grid · 11,312 cells · Apr 1 to Jun 15, 2026
+          Jaipur · 300 m grid · {(totalCells ?? 0) > 0 ? `${totalCells!.toLocaleString()} cells · ` : ""}{dateRange}
         </span>
       </div>
 
@@ -76,13 +82,18 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onToggleLive(true)}
+            title={
+              hasLiveApiKey
+                ? "Run Agent (attempts configured API; falls back to offline emulator on failure)"
+                : "Run Agent (offline emulator — no live API key configured)"
+            }
             className={`px-3 py-1 rounded-[4px] transition-colors font-medium ${
               useLiveAgent
                 ? "bg-[#16181D] text-white"
                 : "text-[#5B6068] hover:text-[#16181D]"
             }`}
           >
-            Live
+            Run Agent
           </button>
         </div>
       </div>

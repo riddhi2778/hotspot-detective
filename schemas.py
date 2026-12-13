@@ -3,7 +3,7 @@ Hotspot Detective: Pydantic Schemas (schemas.py)
 Data models for tool inputs, tool outputs, citations, and the final validated work card.
 """
 
-from typing import List, Dict, Any, Optional, Tuple
+from typing import List, Dict, Any, Optional, Tuple, Literal
 from pydantic import BaseModel, Field
 
 # -----------------------------------------------------------------------------
@@ -27,8 +27,15 @@ class CellEvidenceOutput(BaseModel):
     centroid_lat: float
     observed_lst_c: float
     predicted_lst_c: float
-    excess_lst_c: float
+    excess_lst_c: float = Field(
+        ...,
+        description="Model residual heat (observed_lst_c - Ridge predicted_lst_c)"
+    )
     city_median_lst_c: float
+    excess_over_median_c: float = Field(
+        default=0.0,
+        description="Observed heat minus citywide median LST (observed_lst_c - city_median_lst_c)"
+    )
     population: float
     features: Dict[str, FeatureEvidence]
 
@@ -51,13 +58,43 @@ class TestHypothesisOutput(BaseModel):
     feature: str
     direction: str  # "lower" or "higher"
     supported: bool
-    status: str = "rejected"  # "supported", "rejected", or "not_testable"
-    effect_c: float = Field(
-        ...,
-        description="Temperature reduction in °C observed in counterfactual twins"
+    status: Literal["supported", "rejected", "not_testable"] = "rejected"
+    is_measured: bool = True
+    effect_c: Optional[float] = Field(
+        default=None,
+        description="Observed temperature difference (°C) between matched groups; None when not_testable"
     )
-    p_value: float
+    p_value: Optional[float] = Field(
+        default=None,
+        description="Cell-level Monte Carlo permutation p-value; None when not_testable"
+    )
+    spatial_cluster_p_value: Optional[float] = Field(
+        default=None,
+        description="1 km spatial-cluster declustered permutation sensitivity p-value"
+    )
+    cluster_effect_c: Optional[float] = None
     n_twins: int
+    n_same_regime: int = 1
+    n_spatial_clusters_same: Optional[int] = None
+    n_spatial_clusters_twins: Optional[int] = None
+    min_twin_separation_m: Optional[float] = None
+    median_twin_separation_km: Optional[float] = None
+    candidate_pool_size: int = 0
+    caliper_pool_size: int = 0
+    caliper_tier: Optional[str] = None
+    overlap_ratio: Optional[float] = None
+    test_method: str = "monte_carlo_permutation"
+    pre_match_balance_smd: Optional[Dict[str, float]] = None
+    pre_match_max_abs_smd: Optional[float] = None
+    pre_match_mean_abs_smd: Optional[float] = None
+    confounder_balance_smd: Optional[Dict[str, float]] = None
+    max_abs_smd: Optional[float] = None
+    mean_abs_smd: Optional[float] = None
+    balance_passed: Optional[bool] = None
+    balance_quality: Optional[str] = None  # "good", "acceptable", "marginal", "poor_incomparable"
+    balance_sensitivity: Optional[Dict[str, bool]] = None
+    multiplicity_note: Optional[str] = None
+    unmeasured_confounders_note: Optional[str] = None
     reason: str
     twin_cell_ids: List[int]
 
@@ -68,7 +105,13 @@ class EstimateEffectOutput(BaseModel):
     association_effect_c: float
     ci_95_low: float
     ci_95_high: float
-    label: str = "association"
+    label: str = "observational_association"
+    estimator_method: str = "StandardScaler + Ridge (consistent alpha)"
+    uncertainty_method: str = "spatial_block_bootstrap"
+    n_spatial_blocks: int = 0
+    interpretation_note: str = (
+        "Observational partial association in a compositional land-cover design; not a validated causal intervention forecast."
+    )
 
 class FitModelOutput(BaseModel):
     call_id: str
@@ -76,6 +119,22 @@ class FitModelOutput(BaseModel):
     mae_c: float
     n_cells: int
     feature_importances: Dict[str, float]
+    study_area_label: str = "Jaipur Bounding-Box Study Area (BBOX_WGS84, not official municipal boundary)"
+    random_cv_r2_folds: List[float] = Field(default_factory=list)
+    random_cv_mae_folds: List[float] = Field(default_factory=list)
+    spatial_cv_r2: Optional[float] = None
+    spatial_cv_mae_c: Optional[float] = None
+    spatial_cv_r2_folds: List[float] = Field(default_factory=list)
+    spatial_cv_mae_folds: List[float] = Field(default_factory=list)
+    spatial_checkerboard_cv_r2: Optional[float] = None
+    spatial_checkerboard_cv_mae_c: Optional[float] = None
+    spatial_checkerboard_cv_r2_folds: List[float] = Field(default_factory=list)
+    spatial_checkerboard_cv_mae_folds: List[float] = Field(default_factory=list)
+    spatial_cv_method: Optional[str] = None
+    residual_morans_i: Optional[float] = None
+    geographic_generalization_gap_r2: Optional[float] = None
+    collinearity_and_spec_diagnostics: Dict[str, Any] = Field(default_factory=dict)
+    study_area_baseline_stats: Dict[str, Any] = Field(default_factory=dict)
 
 # -----------------------------------------------------------------------------
 # 2. Work Card Schemas
@@ -99,6 +158,13 @@ class SupportedCause(BaseModel):
 class RejectedHypothesis(BaseModel):
     feature: str
     reason: str
+    status: Literal["rejected"] = "rejected"
+    cited_call_ids: List[str]
+
+class NotTestableHypothesis(BaseModel):
+    feature: str
+    reason: str
+    status: Literal["not_testable"] = "not_testable"
     cited_call_ids: List[str]
 
 class CriticEvaluation(BaseModel):
@@ -109,6 +175,8 @@ class CriticEvaluation(BaseModel):
 class CriticResult(BaseModel):
     call_id: str
     model: str
+    execution_mode: Literal["live_api", "offline_emulator", "simulated_fallback", "skipped"] = "offline_emulator"
+    fallback_reason: Optional[str] = None
     evaluations: List[CriticEvaluation]
 
 class WorkCard(BaseModel):
@@ -116,16 +184,24 @@ class WorkCard(BaseModel):
     centroid: Tuple[float, float]
     observed_heat: float
     excess_heat: float
+    residual_excess_heat: Optional[float] = None
+    city_median_excess_heat: Optional[float] = None
     population: Optional[float] = None
+    dataset_version: Optional[str] = None
+    execution_mode: str = "offline_emulator"
     supported_causes: List[SupportedCause]
     rejected_hypotheses: List[RejectedHypothesis]
+    not_testable_hypotheses: List[NotTestableHypothesis] = Field(default_factory=list)
     fix_options: List[InterventionOption]
     critic_result: Optional[CriticResult] = None
+    evidence_validated: bool = True
+    validation_errors: List[str] = Field(default_factory=list)
     caveats: List[str] = Field(
         default_factory=lambda: [
-            "Associations are observational and do not constitute absolute causal proof.",
-            "Satellite observations reflect daytime land surface temperature (LST), not ambient air temperature.",
-            "Thermal data resolution is 300m aggregated from Landsat 8/9 Level-2 thermal infrared sensors."
+            "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+            "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+            "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+            "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
         ]
     )
 

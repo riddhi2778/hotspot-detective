@@ -5,6 +5,7 @@ atomically to logs/calls.jsonl with timestamp, latency, tokens, and tool names.
 """
 
 import os
+import re
 import time
 import json
 from datetime import datetime, timezone
@@ -13,6 +14,25 @@ from openai import OpenAI
 
 import config
 
+_KEY_REDACT_PATTERNS = [
+    re.compile(r"(Bearer\s+)[A-Za-z0-9._\-]+", re.IGNORECASE),
+    re.compile(r"\bsk-[A-Za-z0-9_\-]{8,}\b"),
+    re.compile(r"((?:api[_-]?key|token|authorization)\s*[:=]\s*['\"]?)[A-Za-z0-9._\-]{6,}", re.IGNORECASE),
+]
+
+
+def sanitize_error_message(message: str) -> str:
+    """Strip any accidental API keys or bearer tokens before logging or storing fallback reasons."""
+    if not message:
+        return ""
+    cleaned = str(message)
+    env_key = os.environ.get(config.MODEL_ENV_KEY_NAME)
+    if env_key and env_key != "your_meta_api_key_here" and len(env_key) >= 4:
+        cleaned = cleaned.replace(env_key, "[REDACTED_API_KEY]")
+    for pat in _KEY_REDACT_PATTERNS:
+        cleaned = pat.sub(r"\1[REDACTED]" if pat.groups else "[REDACTED]", cleaned)
+    return cleaned
+
 class ModelNotAllowedError(ValueError):
     """Raised when an unapproved model name is requested."""
     pass
@@ -20,6 +40,12 @@ class ModelNotAllowedError(ValueError):
 class MissingApiKeyError(RuntimeError):
     """Raised when MODEL_API_KEY is not configured in the environment."""
     pass
+
+def has_live_api_key() -> bool:
+    """Return True if a non-placeholder MODEL_API_KEY is configured in the environment."""
+    api_key = os.environ.get(config.MODEL_ENV_KEY_NAME)
+    return bool(api_key and api_key != "your_meta_api_key_here")
+
 
 def get_meta_client() -> OpenAI:
     """
@@ -47,21 +73,48 @@ def log_call_telemetry(
     tool_names: List[str],
     cost_usd: float = 0.0,
     cell_id: Optional[int] = None,
+    execution_mode: str = "live_api",
+    fallback_reason: Optional[str] = None,
+    dataset_version: Optional[str] = None,
+    token_source: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     Appends a structured call record atomically to logs/calls.jsonl.
+    Explicitly tracks execution_mode ('live_api', 'offline_emulator', 'simulated_fallback', 'saved_replay'),
+    dataset_version, and distinguishes actual API token usage from offline/estimated counts.
     Never logs or leaks the API key.
     """
+    is_live = execution_mode == "live_api"
+    resolved_token_source = (
+        token_source
+        if token_source is not None
+        else ("api_usage" if is_live else "estimated_offline")
+    )
+    safe_in = max(0, int(input_tokens or 0))
+    safe_out = max(0, int(output_tokens or 0))
+    total_tok = safe_in + safe_out
+    is_actual_api_usage = is_live and (resolved_token_source == "api_usage")
+    safe_fallback = sanitize_error_message(fallback_reason) if fallback_reason else None
+
     record = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "model": model,
         "role": role,
-        "input_tokens": input_tokens,
-        "output_tokens": output_tokens,
-        "total_tokens": input_tokens + output_tokens,
+        "execution_mode": execution_mode,
+        "is_live_api": is_live,
+        "fallback_reason": safe_fallback,
+        "dataset_version": dataset_version,
+        "token_source": resolved_token_source,
+        "input_tokens": safe_in,
+        "output_tokens": safe_out,
+        "total_tokens": total_tok,
+        "actual_api_input_tokens": safe_in if is_actual_api_usage else 0,
+        "actual_api_output_tokens": safe_out if is_actual_api_usage else 0,
+        "actual_api_total_tokens": total_tok if is_actual_api_usage else 0,
+        "estimated_tokens": 0 if is_actual_api_usage else total_tok,
         "latency_ms": round(latency_ms, 2),
         "tool_names": tool_names,
-        "cost_usd": round(cost_usd, 6),
+        "cost_usd": round(cost_usd, 6) if is_live else 0.0,
         "cell_id": cell_id,
     }
 
@@ -79,6 +132,7 @@ def call_meta_model(
     temperature: float = 0.2,
     role: str = "agent_loop",
     cell_id: Optional[int] = None,
+    dataset_version: Optional[str] = None,
 ) -> Any:
     """
     Single gateway for calling Meta models with strict model allow-list enforcement
@@ -108,10 +162,18 @@ def call_meta_model(
     latency_ms = (time.perf_counter() - start_time) * 1000.0
 
     usage = getattr(response, "usage", None)
-    input_tokens = getattr(usage, "prompt_tokens", 0) if usage else 0
-    output_tokens = getattr(usage, "completion_tokens", 0) if usage else 0
+    raw_in = getattr(usage, "prompt_tokens", None) if usage is not None else None
+    raw_out = getattr(usage, "completion_tokens", None) if usage is not None else None
+    if raw_in is not None or raw_out is not None:
+        input_tokens = int(raw_in or 0)
+        output_tokens = int(raw_out or 0)
+        token_source = "api_usage"
+    else:
+        input_tokens = 0
+        output_tokens = 0
+        token_source = "api_usage_unavailable"
 
-    # Rough cost estimate ($0.50/M input, $1.50/M output for Spark; higher for Wonder)
+    # Cost estimate ($0.50/M input, $1.50/M output for Spark; $2.50/M input, $10.00/M output for Wonder)
     rate_in = 0.50 if model == config.MODEL_SPARK else 2.50
     rate_out = 1.50 if model == config.MODEL_SPARK else 10.00
     cost_usd = (input_tokens * rate_in + output_tokens * rate_out) / 1_000_000.0
@@ -119,8 +181,12 @@ def call_meta_model(
     # Record which tools were actually invoked by the model in the response
     chosen_tools = []
     choice = response.choices[0]
-    if choice.message.tool_calls:
-        chosen_tools = [tc.function.name for tc in choice.message.tool_calls]
+    if getattr(choice.message, "tool_calls", None):
+        chosen_tools = [
+            tc.function.name
+            for tc in choice.message.tool_calls
+            if getattr(tc, "function", None) and getattr(tc.function, "name", None)
+        ]
 
     log_call_telemetry(
         model=model,
@@ -131,6 +197,9 @@ def call_meta_model(
         tool_names=chosen_tools if chosen_tools else tool_names,
         cost_usd=cost_usd,
         cell_id=cell_id,
+        execution_mode="live_api",
+        dataset_version=dataset_version,
+        token_source=token_source,
     )
 
     return response

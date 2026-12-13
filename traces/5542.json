@@ -1,0 +1,226 @@
+{
+  "cell_id": 5542,
+  "rank": 18,
+  "dataset_version": "observed-fbb88d2a93b3",
+  "data_mode": "observed",
+  "execution_mode": "offline_emulator",
+  "fallback_reason": "MODEL_API_KEY not configured",
+  "critic_execution_mode": null,
+  "priority_score": 2598.7,
+  "centroid_lon": 75.798652,
+  "centroid_lat": 26.896853,
+  "observed_lst_c": 47.317,
+  "baseline_lst_c": 45.74,
+  "residual_excess_lst_c": 1.58,
+  "city_median_lst_c": 45.6,
+  "excess_over_median_c": 1.72,
+  "excess_lst_c": 1.72,
+  "population": 1510.9,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite Clues & Baseline Gathered",
+      "details": {
+        "observed_lst_c": 47.317,
+        "predicted_lst_c": 45.74,
+        "excess_lst_c": 1.58,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 1.72,
+        "population": 1510.9,
+        "features": {
+          "built_frac": {
+            "value": 0.5633,
+            "percentile": 73.8,
+            "contribution_c": -1.17
+          },
+          "tree_frac": {
+            "value": 0.0,
+            "percentile": 15.4,
+            "contribution_c": 0.25
+          },
+          "bare_frac": {
+            "value": 0.0433,
+            "percentile": 91.0,
+            "contribution_c": -0.2
+          },
+          "grass_frac": {
+            "value": 0.2811,
+            "percentile": 63.7,
+            "contribution_c": -0.02
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 48.3,
+            "contribution_c": 0.14
+          },
+          "ndvi": {
+            "value": 0.2184,
+            "percentile": 15.6,
+            "contribution_c": 1.49
+          },
+          "elev_m": {
+            "value": 425.4,
+            "percentile": 64.7,
+            "contribution_c": -0.24
+          },
+          "dist_water_m": {
+            "value": 801.9,
+            "percentile": 19.0,
+            "contribution_c": -0.27
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "rejected",
+      "is_measured": true,
+      "effect_c": 0.81,
+      "p_value": 0.0579,
+      "spatial_cluster_p_value": 0.043,
+      "n_twins": 20,
+      "max_abs_smd": 0.263,
+      "mean_abs_smd": 0.114,
+      "balance_passed": true,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Observed temperature contrast (+0.81\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant in permutation test (p=0.0579 >= 0.05).",
+      "call_id": "call_051_test_hypothesis_363b41"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low ndvi",
+      "feature": "ndvi",
+      "direction": "lower",
+      "status": "supported",
+      "is_measured": true,
+      "effect_c": 1.44,
+      "p_value": 0.001,
+      "spatial_cluster_p_value": 0.001,
+      "n_twins": 20,
+      "max_abs_smd": 0.257,
+      "mean_abs_smd": 0.123,
+      "balance_passed": true,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Observational temperature association supported by 1,000-iteration Monte Carlo permutation test (p=0.0010, 1km-cluster p=0.0010, N_same=15, N_twins=20, max |SMD|=0.257, balance=acceptable); indicates matched observational association, not causal proof.",
+      "call_id": "call_052_test_hypothesis_336acc"
+    },
+    {
+      "step": 4,
+      "type": "work_card",
+      "title": "Validated Work Card Produced",
+      "card": {
+        "cell_id": 5542,
+        "centroid": [
+          75.798652,
+          26.896853
+        ],
+        "observed_heat": 47.317,
+        "excess_heat": 1.58,
+        "residual_excess_heat": 1.58,
+        "city_median_excess_heat": 1.72,
+        "population": 1510.9,
+        "dataset_version": "observed-fbb88d2a93b3",
+        "execution_mode": "offline_emulator",
+        "supported_causes": [
+          {
+            "feature": "ndvi",
+            "effect_c": 1.44,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_052_test_hypothesis_336acc"
+            ],
+            "confidence": "Medium"
+          }
+        ],
+        "rejected_hypotheses": [
+          {
+            "feature": "tree_frac",
+            "reason": "Observed temperature contrast (+0.81\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant in permutation test (p=0.0579 >= 0.05).",
+            "status": "rejected",
+            "cited_call_ids": [
+              "call_051_test_hypothesis_363b41"
+            ]
+          }
+        ],
+        "not_testable_hypotheses": [],
+        "fix_options": [
+          {
+            "intervention": "Connected Vegetated Corridors: Interlink neighborhood green patches to break up contiguous thermal hotspots.",
+            "linked_cause": "ndvi",
+            "associated_effect": "Enhances daytime canopy connectivity and mitigates continuous concrete heat sinks."
+          }
+        ],
+        "critic_result": null,
+        "evidence_validated": true,
+        "validation_errors": [],
+        "caveats": [
+          "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+          "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+          "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+          "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+        ]
+      }
+    }
+  ],
+  "work_card": {
+    "cell_id": 5542,
+    "centroid": [
+      75.798652,
+      26.896853
+    ],
+    "observed_heat": 47.317,
+    "excess_heat": 1.58,
+    "residual_excess_heat": 1.58,
+    "city_median_excess_heat": 1.72,
+    "population": 1510.9,
+    "dataset_version": "observed-fbb88d2a93b3",
+    "execution_mode": "offline_emulator",
+    "supported_causes": [
+      {
+        "feature": "ndvi",
+        "effect_c": 1.44,
+        "p_value": 0.001,
+        "n_twins": 20,
+        "cited_call_ids": [
+          "call_052_test_hypothesis_336acc"
+        ],
+        "confidence": "Medium"
+      }
+    ],
+    "rejected_hypotheses": [
+      {
+        "feature": "tree_frac",
+        "reason": "Observed temperature contrast (+0.81\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant in permutation test (p=0.0579 >= 0.05).",
+        "status": "rejected",
+        "cited_call_ids": [
+          "call_051_test_hypothesis_363b41"
+        ]
+      }
+    ],
+    "not_testable_hypotheses": [],
+    "fix_options": [
+      {
+        "intervention": "Connected Vegetated Corridors: Interlink neighborhood green patches to break up contiguous thermal hotspots.",
+        "linked_cause": "ndvi",
+        "associated_effect": "Enhances daytime canopy connectivity and mitigates continuous concrete heat sinks."
+      }
+    ],
+    "critic_result": null,
+    "evidence_validated": true,
+    "validation_errors": [],
+    "caveats": [
+      "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+      "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+      "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+      "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+    ]
+  },
+  "generated_at": "2026-12-13T17:19:06Z"
+}

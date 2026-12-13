@@ -1,0 +1,208 @@
+{
+  "cell_id": 5009,
+  "rank": 12,
+  "dataset_version": "observed-fbb88d2a93b3",
+  "data_mode": "observed",
+  "execution_mode": "offline_emulator",
+  "fallback_reason": "MODEL_API_KEY not configured",
+  "critic_execution_mode": null,
+  "priority_score": 3010.4,
+  "centroid_lon": 75.784054,
+  "centroid_lat": 26.970063,
+  "observed_lst_c": 48.277,
+  "baseline_lst_c": 44.58,
+  "residual_excess_lst_c": 3.7,
+  "city_median_lst_c": 45.6,
+  "excess_over_median_c": 2.68,
+  "excess_lst_c": 2.68,
+  "population": 1123.3,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite Clues & Baseline Gathered",
+      "details": {
+        "observed_lst_c": 48.277,
+        "predicted_lst_c": 44.58,
+        "excess_lst_c": 3.7,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 2.68,
+        "population": 1123.3,
+        "features": {
+          "built_frac": {
+            "value": 0.2856,
+            "percentile": 62.8,
+            "contribution_c": 0.1
+          },
+          "tree_frac": {
+            "value": 0.0,
+            "percentile": 15.4,
+            "contribution_c": 0.25
+          },
+          "bare_frac": {
+            "value": 0.2711,
+            "percentile": 99.5,
+            "contribution_c": -1.83
+          },
+          "grass_frac": {
+            "value": 0.4222,
+            "percentile": 77.0,
+            "contribution_c": -0.11
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 48.3,
+            "contribution_c": 0.14
+          },
+          "ndvi": {
+            "value": 0.2261,
+            "percentile": 19.1,
+            "contribution_c": 1.32
+          },
+          "elev_m": {
+            "value": 459.7,
+            "percentile": 85.8,
+            "contribution_c": -0.72
+          },
+          "dist_water_m": {
+            "value": 505.2,
+            "percentile": 10.7,
+            "contribution_c": -0.33
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "not_testable",
+      "is_measured": false,
+      "effect_c": null,
+      "p_value": null,
+      "spatial_cluster_p_value": null,
+      "n_twins": 20,
+      "max_abs_smd": 1.609,
+      "mean_abs_smd": 0.621,
+      "balance_passed": false,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Not testable: Post-match confounder balance prerequisite failed (max |SMD|=1.609 vs 1.00, mean |SMD|=0.621 vs 0.50; pre-match max |SMD|=5.983). Comparable balanced twins unavailable.",
+      "call_id": "call_034_test_hypothesis_99fd7a"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low ndvi",
+      "feature": "ndvi",
+      "direction": "lower",
+      "status": "not_testable",
+      "is_measured": false,
+      "effect_c": null,
+      "p_value": null,
+      "spatial_cluster_p_value": null,
+      "n_twins": 10,
+      "max_abs_smd": 1.234,
+      "mean_abs_smd": 0.448,
+      "balance_passed": false,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Not testable: Post-match confounder balance prerequisite failed (max |SMD|=1.234 vs 1.00, mean |SMD|=0.448 vs 0.50; pre-match max |SMD|=5.790). Comparable balanced twins unavailable.",
+      "call_id": "call_035_test_hypothesis_dd6c12"
+    },
+    {
+      "step": 4,
+      "type": "work_card",
+      "title": "Validated Work Card Produced",
+      "card": {
+        "cell_id": 5009,
+        "centroid": [
+          75.784054,
+          26.970063
+        ],
+        "observed_heat": 48.277,
+        "excess_heat": 3.7,
+        "residual_excess_heat": 3.7,
+        "city_median_excess_heat": 2.68,
+        "population": 1123.3,
+        "dataset_version": "observed-fbb88d2a93b3",
+        "execution_mode": "offline_emulator",
+        "supported_causes": [],
+        "rejected_hypotheses": [],
+        "not_testable_hypotheses": [
+          {
+            "feature": "tree_frac",
+            "reason": "Not testable: Post-match confounder balance prerequisite failed (max |SMD|=1.609 vs 1.00, mean |SMD|=0.621 vs 0.50; pre-match max |SMD|=5.983). Comparable balanced twins unavailable.",
+            "status": "not_testable",
+            "cited_call_ids": [
+              "call_034_test_hypothesis_99fd7a"
+            ]
+          },
+          {
+            "feature": "ndvi",
+            "reason": "Not testable: Post-match confounder balance prerequisite failed (max |SMD|=1.234 vs 1.00, mean |SMD|=0.448 vs 0.50; pre-match max |SMD|=5.790). Comparable balanced twins unavailable.",
+            "status": "not_testable",
+            "cited_call_ids": [
+              "call_035_test_hypothesis_dd6c12"
+            ]
+          }
+        ],
+        "fix_options": [],
+        "critic_result": null,
+        "evidence_validated": true,
+        "validation_errors": [],
+        "caveats": [
+          "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+          "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+          "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+          "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+        ]
+      }
+    }
+  ],
+  "work_card": {
+    "cell_id": 5009,
+    "centroid": [
+      75.784054,
+      26.970063
+    ],
+    "observed_heat": 48.277,
+    "excess_heat": 3.7,
+    "residual_excess_heat": 3.7,
+    "city_median_excess_heat": 2.68,
+    "population": 1123.3,
+    "dataset_version": "observed-fbb88d2a93b3",
+    "execution_mode": "offline_emulator",
+    "supported_causes": [],
+    "rejected_hypotheses": [],
+    "not_testable_hypotheses": [
+      {
+        "feature": "tree_frac",
+        "reason": "Not testable: Post-match confounder balance prerequisite failed (max |SMD|=1.609 vs 1.00, mean |SMD|=0.621 vs 0.50; pre-match max |SMD|=5.983). Comparable balanced twins unavailable.",
+        "status": "not_testable",
+        "cited_call_ids": [
+          "call_034_test_hypothesis_99fd7a"
+        ]
+      },
+      {
+        "feature": "ndvi",
+        "reason": "Not testable: Post-match confounder balance prerequisite failed (max |SMD|=1.234 vs 1.00, mean |SMD|=0.448 vs 0.50; pre-match max |SMD|=5.790). Comparable balanced twins unavailable.",
+        "status": "not_testable",
+        "cited_call_ids": [
+          "call_035_test_hypothesis_dd6c12"
+        ]
+      }
+    ],
+    "fix_options": [],
+    "critic_result": null,
+    "evidence_validated": true,
+    "validation_errors": [],
+    "caveats": [
+      "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+      "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+      "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+      "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+    ]
+  },
+  "generated_at": "2026-12-13T17:19:05Z"
+}
