@@ -107,10 +107,10 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
   const nd = formatFeatureStat(rawFeatures["ndvi"], 1, "", 2);
 
   const profileFactors = [
-    { name: "Built-up density", value: bf.valStr, pct: bf.pct, pctText: bf.pctText },
+    { name: "Built-up cover", value: bf.valStr, pct: bf.pct, pctText: bf.pctText },
     { name: "Tree canopy", value: tf.valStr, pct: tf.pct, pctText: tf.pctText },
-    { name: "Bare/paved ground", value: barf.valStr, pct: barf.pct, pctText: barf.pctText },
-    { name: "Lawn cover", value: gf.valStr, pct: gf.pct, pctText: gf.pctText },
+    { name: "Bare or sparsely vegetated ground", value: barf.valStr, pct: barf.pct, pctText: barf.pctText },
+    { name: "Grassland cover", value: gf.valStr, pct: gf.pct, pctText: gf.pctText },
     { name: "Surface water", value: wf.valStr, pct: wf.pct, pctText: wf.pctText },
     { name: "Vegetation health (NDVI)", value: nd.valStr, pct: nd.pct, pctText: nd.pctText },
   ];
@@ -139,10 +139,10 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
 
   const featureMeta: Record<string, { name: string; targetName: string }> = {
     tree_frac: { name: "Low tree canopy", targetName: "Tree canopy" },
-    built_frac: { name: "Built-up surface fraction", targetName: "Built-up density" },
+    built_frac: { name: "Built-up surface fraction", targetName: "Built-up cover" },
     ndvi: { name: "Vegetation index (NDVI)", targetName: "Vegetation health" },
-    bare_frac: { name: "Bare and sparse ground", targetName: "Bare/paved ground" },
-    grass_frac: { name: "Grassland cover", targetName: "Lawn cover" },
+    bare_frac: { name: "Bare or sparsely vegetated ground", targetName: "Bare or sparsely vegetated ground" },
+    grass_frac: { name: "Grassland cover", targetName: "Grassland cover" },
     water_frac: { name: "Surface water", targetName: "Surface water" },
     elev_m: { name: "Terrain elevation", targetName: "Terrain elevation" },
     dist_water_m: { name: "Distance to water", targetName: "Distance to water" },
@@ -205,7 +205,7 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
     },
     built_frac: {
       action: "Candidate cool roofs / high-SRI coatings",
-      target: "Built-up density",
+      target: "Built-up cover",
       mechanism: "Reflective roof surfaces alter daytime solar absorption; exact building-level savings are not simulated at 300 m grid scale.",
     },
     ndvi: {
@@ -215,12 +215,12 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
     },
     bare_frac: {
       action: "Candidate xeriscape ground cover & dust stabilisation",
-      target: "Bare/paved ground",
+      target: "Bare or sparsely vegetated ground",
       mechanism: "Native drought-tolerant ground cover over exposed dry soil; further field validation required.",
     },
     grass_frac: {
-      action: "Candidate pocket turf and bioswales",
-      target: "Lawn cover",
+      action: "Candidate vegetated ground-cover corridors and bioswales",
+      target: "Grassland cover",
       mechanism: "Vegetated buffer strips along roadways; further field validation required.",
     },
   };
@@ -272,237 +272,298 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
       : "Not recorded";
 
   return (
-    <div className="bg-white border border-[#E4E2DC] rounded-[6px] p-6 space-y-6 text-[#16181D]">
-      {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-[#E4E2DC] pb-4">
-        <div>
-          <h2 className="text-[28px] font-semibold text-[#16181D] leading-tight">
+    <div className="w-full space-y-4 text-[#16181D]">
+      {/* Section 1 — Hotspot Overview */}
+      <section className="w-full bg-white border border-[#E4E2DC] rounded-[8px] p-5 sm:p-6 space-y-5">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8A8F98]">
+              Hotspot Overview
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {loc.hasLocality ? (
+                <span
+                  className="px-2 py-0.5 rounded-[4px] bg-[#FAF9F6] border border-[#E4E2DC] text-[#5B6068] text-[11px] font-mono"
+                  title={loc.sourceMetaLabel || undefined}
+                >
+                  {loc.badgeText}
+                </span>
+              ) : (
+                <span className="px-2 py-0.5 rounded-[4px] bg-[#FAF9F6] border border-[#E4E2DC] text-[#8A8F98] text-[11px] font-mono">
+                  Locality unavailable
+                </span>
+              )}
+              <span className="px-2 py-0.5 rounded-[4px] bg-[#FAF9F6] border border-[#E4E2DC] text-[#5B6068] text-[11px] font-mono">
+                {modeDisplayLabel}
+              </span>
+            </div>
+          </div>
+
+          <h2 className="text-[26px] sm:text-[28px] font-semibold text-[#16181D] leading-tight">
             {displayName}
           </h2>
-          <div className="text-[12px] font-mono text-[#8A8F98] mt-1 flex flex-wrap items-center gap-2">
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#5B6068] font-mono">
             <span>Grid #{activeCell.cell_id} · {activeCell.centroid_lat.toFixed(4)}°N, {activeCell.centroid_lon.toFixed(4)}°E</span>
-            {loc.hasLocality ? (
-              <span
-                className="px-1.5 py-0.5 rounded bg-[#F7F6F3] border border-[#E4E2DC] text-[#5B6068] text-[11px]"
-                title={loc.sourceMetaLabel || undefined}
-              >
-                {loc.badgeText}
-              </span>
-            ) : (
-              <span className="px-1.5 py-0.5 rounded bg-[#F7F6F3] border border-[#E4E2DC] text-[#8A8F98] text-[11px]">
-                Locality unavailable
-              </span>
+            {loc.sourceMetaLabel && (
+              <>
+                <span className="text-[#C7C4BC]">·</span>
+                <span className="font-sans text-[#8A8F98] text-[11px]">
+                  Locality source: {loc.sourceMetaLabel}
+                  {activeCell.locality_match_type ? ` · ${activeCell.locality_match_type}` : ""}
+                </span>
+              </>
             )}
-            <span className="px-1.5 py-0.5 rounded bg-[#F7F6F3] border border-[#E4E2DC] text-[#5B6068] text-[11px]">
-              {modeDisplayLabel}
-            </span>
           </div>
-          {loc.sourceMetaLabel && (
-            <div className="text-[11px] text-[#8A8F98] mt-1">
-              Locality source: {loc.sourceMetaLabel}
-              {activeCell.locality_match_type ? ` · ${activeCell.locality_match_type}` : ""}
-            </div>
-          )}
+
           {fallbackReason && (cellTrace?.execution_mode === "simulated_fallback" || cellTrace?.execution_mode === "offline_emulator") && (
-            <div className="text-[11px] font-mono text-[#8A8F98] mt-1">
+            <div className="text-[11px] font-mono text-[#8A8F98]">
               Fallback/emulator reason: {fallbackReason}
             </div>
           )}
         </div>
 
-        {/* Metrics cleanly separating Median Excess vs Ridge Model Residual */}
-        <div className="flex flex-wrap items-center gap-6 self-start sm:self-auto">
-          <div>
-            <div className="text-[20px] font-semibold text-[#16181D]">{surfaceTemp} °C</div>
+        {/* Four Clean Metric Cards (separating Observed LST, Median Excess, Ridge Residual, Est. Population) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
+          <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] p-3.5">
             <div className="text-[12px] text-[#5B6068]">Observed LST</div>
+            <div className="text-[22px] font-semibold font-mono tabular-nums text-[#16181D] mt-1">
+              {surfaceTemp} °C
+            </div>
+            <div className="text-[11px] text-[#8A8F98] mt-0.5">Landsat 8/9 daytime skin</div>
           </div>
 
-          <div>
-            <div className="text-[20px] font-semibold text-[#B54708]">
+          <div className="bg-[#FFFBEB] border border-[#F5D08A] rounded-[6px] p-3.5">
+            <div className="text-[12px] text-[#5B6068]">Study-area median excess</div>
+            <div className="text-[22px] font-semibold font-mono tabular-nums text-[#B54708] mt-1">
               {medianExcess !== null ? `${medianExcess >= 0 ? "+" : ""}${medianExcess.toFixed(2)} °C` : "—"}
             </div>
-            <div className="text-[12px] text-[#5B6068]">
-              Study-area median excess (median {cityMedianTemp} °C)
+            <div className="text-[11px] text-[#8A8F98] mt-0.5">
+              vs. {cityMedianTemp} °C bounding-box median
             </div>
           </div>
 
-          <div>
-            <div className="text-[20px] font-semibold text-[#16181D]">
+          <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] p-3.5">
+            <div className="text-[12px] text-[#5B6068]">Model residual</div>
+            <div className="text-[22px] font-semibold font-mono tabular-nums text-[#16181D] mt-1">
               {residualHeat !== null ? `${residualHeat >= 0 ? "+" : ""}${residualHeat.toFixed(2)} °C` : "—"}
             </div>
-            <div className="text-[12px] text-[#5B6068]">
-              Model residual (Ridge pred. {baselineTemp} °C)
+            <div className="text-[11px] text-[#8A8F98] mt-0.5">
+              Ridge predicted: {baselineTemp} °C
             </div>
           </div>
 
-          <div>
-            <div className="text-[20px] font-semibold text-[#16181D]">{residents}</div>
-            <div className="text-[12px] text-[#5B6068]">Residents</div>
+          <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] p-3.5">
+            <div className="text-[12px] text-[#5B6068]">Estimated population (WorldPop 2020)</div>
+            <div className="text-[22px] font-semibold font-mono tabular-nums text-[#16181D] mt-1">
+              {residents}
+            </div>
+            <div className="text-[11px] text-[#8A8F98] mt-0.5">2020 density × 0.09 km² cell</div>
           </div>
         </div>
-      </div>
 
-      {/* Explicit Unavailable / Loading / Version-Mismatch State Banner */}
-      {!cellTrace && (
-        <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-[4px] p-4 space-y-1">
-          <div className="text-[13px] font-semibold text-[#16181D]">
-            {traceStatus.state === "loading"
-              ? `Loading investigation trace for Grid #${activeCell.cell_id}...`
-              : traceStatus.state === "version_mismatch"
-              ? "Trace rejected due to dataset version mismatch"
-              : `No compatible investigation trace loaded for Grid #${activeCell.cell_id}`}
+        {/* Explicit Unavailable / Loading / Version-Mismatch State Banner */}
+        {!cellTrace && (
+          <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] p-4 space-y-1">
+            <div className="text-[13px] font-semibold text-[#16181D]">
+              {traceStatus.state === "loading"
+                ? `Loading investigation trace for Grid #${activeCell.cell_id}...`
+                : traceStatus.state === "version_mismatch"
+                ? "Trace rejected due to dataset version mismatch"
+                : `No compatible investigation trace loaded for Grid #${activeCell.cell_id}`}
+            </div>
+            <div className="text-[12px] text-[#5B6068]">
+              {traceStatus.message ||
+                "Switch to Run Agent above or request a replay trace generated against the active dataset version."}
+            </div>
           </div>
-          <div className="text-[12px] text-[#5B6068]">
-            {traceStatus.message ||
-              "Switch to Run Agent above or request a replay trace generated against the active dataset version."}
-          </div>
-        </div>
-      )}
+        )}
+      </section>
 
-      {/* 2. Verdict (non-causal observational phrasing) */}
+      {/* Section 2 — Supported Associations (Subtle Amber Panel) */}
       {cellTrace && (
-        <div className="space-y-1">
-          <p className="text-[20px] font-medium text-[#16181D] leading-snug">
+        <section
+          className={`w-full rounded-[8px] p-5 sm:p-6 space-y-2 border ${
+            topDriver
+              ? "bg-[#FFFBEB] border-[#F5D08A]"
+              : "bg-white border-[#E4E2DC]"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className={`text-[11px] font-semibold uppercase tracking-wider ${
+                topDriver ? "text-[#B54708]" : "text-[#8A8F98]"
+              }`}
+            >
+              Supported Observational Associations
+            </span>
+            <span
+              className={`text-[11px] font-mono px-2 py-0.5 rounded-[4px] border ${
+                topDriver
+                  ? "bg-white border-[#F5D08A] text-[#B54708]"
+                  : "bg-[#FAF9F6] border-[#E4E2DC] text-[#5B6068]"
+              }`}
+            >
+              {topConf ? `Code confidence: ${topConf}` : "No supported observational association"}
+            </span>
+          </div>
+
+          <p className="text-[18px] sm:text-[20px] font-medium text-[#16181D] leading-snug">
             {topDriver
               ? `Supported observational associations: ${topDriver.name.toLowerCase()}${secondDriver ? ` and ${secondDriver.name.toLowerCase()}` : ""}. Matched areas differed by ${topDriver.contrastStr.replace(" observed contrast", "")}.`
               : "No individual surface factor met statistical support, spatial-cluster sensitivity, and covariate-balance thresholds."}
           </p>
-          <div className="text-[12px] text-[#8A8F98]">
-            {topConf ? `Code confidence: ${topConf}` : "No supported observational association"} · Evidence-checked statistical receipts; exploratory matched contrasts, further validation required.
+
+          <div className="text-[12px] text-[#5B6068]">
+            Evidence-checked statistical receipts; exploratory matched contrasts, further validation required.
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 3. Cell profile (missing-safe, preserves true 0.0 values) */}
-      <div className="space-y-2">
-        <h3 className="text-[14px] font-semibold text-[#16181D]">Cell profile</h3>
+      {/* Section 3 — Cell Profile */}
+      <section className="w-full bg-white border border-[#E4E2DC] rounded-[8px] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-[14px] font-semibold text-[#16181D]">Cell profile</h3>
+          <span className="text-[12px] text-[#8A8F98]">
+            Position among {(totalCells ?? 0) > 0 ? `${totalCells!.toLocaleString()} study-area cells` : "study-area grid"}
+          </span>
+        </div>
+
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[12px]">
+          <table className="w-full text-left border-collapse text-[12px] min-w-[540px]">
             <thead>
-              <tr className="border-b border-[#E4E2DC] text-[#8A8F98] pb-1">
-                <th className="py-1.5 font-normal w-[28%]">Factor</th>
-                <th className="py-1.5 font-normal w-[16%]">Value</th>
-                <th className="py-1.5 font-normal w-[44%]">
-                  Position among {(totalCells ?? 0) > 0 ? `${totalCells!.toLocaleString()} study-area cells` : "study-area grid"}
-                </th>
-                <th className="py-1.5 font-normal w-[12%] text-right">Percentile</th>
+              <tr className="border-b border-[#E4E2DC] text-[#8A8F98]">
+                <th className="py-2 font-medium w-[30%]">Factor</th>
+                <th className="py-2 font-medium w-[16%]">Value</th>
+                <th className="py-2 font-medium w-[42%]">Distribution across study area</th>
+                <th className="py-2 font-medium w-[12%] text-right">Percentile</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E4E2DC]/40">
+            <tbody className="divide-y divide-[#E4E2DC]/60">
               {profileFactors.map((f, i) => (
-                <tr key={i} className="hover:bg-[#F1EFEA]/40 transition-colors">
-                  <td className="py-2 text-[#16181D] font-medium">{f.name}</td>
-                  <td className={`py-2 font-mono ${f.pct === null ? "text-[#8A8F98]" : "text-[#16181D]"}`}>
+                <tr key={i} className="hover:bg-[#FAF9F6] transition-colors">
+                  <td className="py-2.5 text-[#16181D] font-medium">{f.name}</td>
+                  <td className={`py-2.5 font-mono tabular-nums ${f.pct === null ? "text-[#8A8F98]" : "text-[#16181D]"}`}>
                     {f.value}
                   </td>
-                  <td className="py-2 pr-4">
-                    <div className="w-full h-[1px] bg-[#E4E2DC] relative my-2">
+                  <td className="py-2.5 pr-4">
+                    <div className="w-full h-[2px] bg-[#E4E2DC] relative my-2 rounded-full">
                       {f.pct !== null && (
                         <div
                           style={{ left: `${Math.min(100, Math.max(0, f.pct))}%` }}
-                          className="absolute -top-[5px] -ml-[1px] w-[2px] h-[11px] bg-[#16181D]"
+                          className="absolute -top-[5px] -ml-[1.5px] w-[3px] h-[12px] rounded-full bg-[#16181D]"
                         />
                       )}
                     </div>
                   </td>
-                  <td className="py-2 text-right font-mono text-[#5B6068]">{f.pctText}</td>
+                  <td className="py-2.5 text-right font-mono tabular-nums text-[#5B6068]">{f.pctText}</td>
                 </tr>
               ))}
 
-              <tr>
-                <td colSpan={4} className="pt-3 pb-1 text-[12px] text-[#8A8F98] font-medium">
-                  Held constant, not interventions
+              <tr className="bg-[#FAF9F6]">
+                <td colSpan={4} className="py-2 px-1 text-[11px] font-medium uppercase tracking-wider text-[#8A8F98]">
+                  Held constant — matching controls, not interventions
                 </td>
               </tr>
 
               {controlsFactors.map((f, i) => (
-                <tr key={`ctrl-${i}`} className="hover:bg-[#F1EFEA]/40 transition-colors">
-                  <td className="py-2 text-[#5B6068]">{f.name}</td>
-                  <td className="py-2 text-[#5B6068] font-mono">{f.value}</td>
-                  <td className="py-2 pr-4">
-                    <div className="w-full h-[1px] bg-[#E4E2DC] relative my-2">
+                <tr key={`ctrl-${i}`} className="hover:bg-[#FAF9F6] transition-colors">
+                  <td className="py-2.5 text-[#5B6068]">{f.name}</td>
+                  <td className="py-2.5 text-[#5B6068] font-mono tabular-nums">{f.value}</td>
+                  <td className="py-2.5 pr-4">
+                    <div className="w-full h-[2px] bg-[#E4E2DC] relative my-2 rounded-full">
                       {f.pct !== null && (
                         <div
                           style={{ left: `${Math.min(100, Math.max(0, f.pct))}%` }}
-                          className="absolute -top-[5px] -ml-[1px] w-[2px] h-[11px] bg-[#8A8F98]"
+                          className="absolute -top-[5px] -ml-[1.5px] w-[3px] h-[12px] rounded-full bg-[#8A8F98]"
                         />
                       )}
                     </div>
                   </td>
-                  <td className="py-2 text-right font-mono text-[#8A8F98]">{f.pctText}</td>
+                  <td className="py-2.5 text-right font-mono tabular-nums text-[#8A8F98]">{f.pctText}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* 4. Hypothesis outcomes */}
+      {/* Section 4 — Hypothesis Results */}
       {cellTrace && (
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
+        <section className="w-full bg-white border border-[#E4E2DC] rounded-[8px] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[14px] font-semibold text-[#16181D]">
               Exploratory hypothesis test results
             </h3>
-            <div className="flex items-center gap-3 text-[12px] text-[#5B6068]">
-              <span className="flex items-center gap-1"><span>●</span> Supported</span>
-              <span className="flex items-center gap-1"><span>○</span> Rejected</span>
-              <span className="flex items-center gap-1 text-[#8A8F98]"><span>◌</span> Not testable</span>
+            <div className="flex flex-wrap items-center gap-4 text-[12px] text-[#5B6068]">
+              <span className="flex items-center gap-1.5"><span className="text-[#B54708]">●</span> Supported</span>
+              <span className="flex items-center gap-1.5"><span>○</span> Rejected</span>
+              <span className="flex items-center gap-1.5 text-[#8A8F98]"><span>◌</span> Not testable</span>
             </div>
           </div>
 
           {isLive && (
-            <div className="text-[12px] font-mono text-[#B54708] bg-[#FDF0C8]/50 border border-[#F8C95C] px-3 py-1.5 rounded-[4px] slide-in-row">
+            <div className="text-[12px] font-mono text-[#B54708] bg-[#FFFBEB] border border-[#F5D08A] px-3.5 py-2 rounded-[6px] slide-in-row">
               {modeDisplayLabel}: running matched-cell hypothesis tests...
             </div>
           )}
 
-          <div className="space-y-1 divide-y divide-[#E4E2DC]">
+          <div className="border border-[#E4E2DC] rounded-[6px] divide-y divide-[#E4E2DC]">
             {hypothesesList.length === 0 && nonTestableSteps.length === 0 && (
-              <div className="py-2 text-[12px] text-[#8A8F98]">
+              <div className="p-4 text-[12px] text-[#8A8F98]">
                 No testable hypotheses recorded for this trace.
               </div>
             )}
 
             {hypothesesList.map((h) => {
               const isExpanded = expandedHypothesis === h.id;
+              const isSup = h.status === "supported";
               return (
                 <div
                   key={h.id}
                   onClick={() => setExpandedHypothesis(isExpanded ? null : h.id)}
-                  className={`py-2.5 cursor-pointer rounded-[4px] transition-colors ${
-                    isExpanded ? "bg-[#F1EFEA]/30 px-2" : "hover:bg-[#F1EFEA]/40 px-2"
+                  className={`p-3.5 sm:px-4 cursor-pointer transition-colors ${
+                    isExpanded ? "bg-[#FAF9F6]" : "hover:bg-[#FAF9F6]/70"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-start gap-2 min-w-0">
-                      <span className="text-[13px] text-[#16181D] leading-none mt-0.5">
-                        {h.status === "supported" ? "●" : "○"}
+                  <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span className={`text-[13px] leading-none mt-1 ${isSup ? "text-[#B54708]" : "text-[#5B6068]"}`}>
+                        {isSup ? "●" : "○"}
                       </span>
-                      <div>
+                      <div className="space-y-0.5 min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-[14px] font-medium text-[#16181D]">{h.name}</span>
+                          <span
+                            className={`text-[11px] font-mono px-1.5 py-0.5 rounded-[3px] border ${
+                              isSup
+                                ? "bg-[#FFFBEB] border-[#F5D08A] text-[#B54708]"
+                                : "bg-[#F7F6F3] border-[#E4E2DC] text-[#5B6068]"
+                            }`}
+                          >
+                            {isSup ? "Supported" : "Rejected"}
+                          </span>
                           {h.isMarginalBalance && (
-                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FDF0C8] text-[#B54708] border border-[#F8C95C]">
+                            <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-[3px] bg-[#FDF0C8]/70 text-[#B54708] border border-[#F5D08A]">
                               Marginal balance{h.maxSmd !== null ? ` (max |SMD|=${h.maxSmd.toFixed(3)})` : ""}
                             </span>
                           )}
                         </div>
-                        <div className="text-[12px] text-[#5B6068] mt-0.5">{h.evidenceNote}</div>
+                        <div className="text-[12px] text-[#5B6068]">{h.evidenceNote}</div>
                       </div>
                     </div>
 
-                    <div className="flex items-baseline gap-4 shrink-0 text-right">
-                      <span className="text-[14px] font-medium text-[#B54708] font-mono">
+                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 xl:shrink-0 font-mono tabular-nums text-[12px] xl:text-right pl-6 xl:pl-0">
+                      <span className={`text-[13px] font-semibold ${isSup ? "text-[#B54708]" : "text-[#5B6068]"}`}>
                         {h.contrastStr}
                       </span>
-                      <span className="text-[12px] font-mono text-[#5B6068]">{h.pVal}</span>
-                      <span className="text-[12px] font-mono text-[#5B6068]">{h.areas}</span>
+                      <span className="text-[#5B6068]">{h.pVal}</span>
+                      <span className="text-[#8A8F98]">{h.areas}</span>
                     </div>
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-2 pl-5 pr-2 pt-1 text-[12px] text-[#5B6068] leading-relaxed border-t border-[#E4E2DC]/60 space-y-1">
+                    <div className="mt-3 ml-6 pt-2.5 text-[12px] text-[#5B6068] leading-relaxed border-t border-[#E4E2DC] space-y-1">
                       <div>{h.explanation}</div>
                       {h.clusterPVal && (
                         <div className="font-mono text-[11px] text-[#5B6068]">{h.clusterPVal}</div>
@@ -519,17 +580,23 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
             })}
 
             {nonTestableSteps.map((nt: any, idx: number) => (
-              <div key={`nt-${nt.feature}-${idx}`} className="py-2 px-2 text-[12px] text-[#8A8F98] flex items-start justify-between gap-4">
-                <div className="flex items-start gap-2">
-                  <span>◌</span>
-                  <div>
-                    <span className="font-medium text-[#5B6068]">
-                      Not testable — {featureMeta[nt.feature]?.targetName || nt.feature}:
-                    </span>{" "}
+              <div
+                key={`nt-${nt.feature}-${idx}`}
+                className="p-3.5 sm:px-4 bg-[#FAF9F6]/60 text-[12px] text-[#8A8F98] flex flex-col xl:flex-row xl:items-center justify-between gap-2"
+              >
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <span className="mt-0.5">◌</span>
+                  <div className="min-w-0">
+                    <span className="inline-block font-mono text-[11px] px-1.5 py-0.5 rounded-[3px] bg-[#F7F6F3] border border-[#E4E2DC] text-[#5B6068] mr-1.5">
+                      Not testable
+                    </span>
+                    <strong className="font-medium text-[#5B6068]">
+                      {featureMeta[nt.feature]?.targetName || nt.feature}:
+                    </strong>{" "}
                     <span>{nt.reason || "Prerequisites for statistical comparison were not met."}</span>
                   </div>
                 </div>
-                <div className="flex items-baseline gap-4 shrink-0 font-mono text-[12px]">
+                <div className="flex flex-wrap items-baseline gap-4 xl:shrink-0 font-mono text-[12px] pl-6 xl:pl-0">
                   <span>{formatNullableTempDiff(null)}</span>
                   <span>{formatNullablePValue(null)}</span>
                 </div>
@@ -537,51 +604,56 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
             ))}
           </div>
 
-          <div className="text-[11px] text-[#8A8F98] bg-[#FAF9F6] border border-[#E4E2DC] rounded-[4px] px-3 py-2">
+          <div className="text-[12px] text-[#5B6068] bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] px-3.5 py-2.5">
             Note: Exploratory hypothesis tests across multiple grid cells and features evaluate matched observational temperature contrasts and do not establish causal intervention effects.
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 5. Candidate municipal interventions */}
+      {/* Section 5 — Candidate Interventions */}
       {cellTrace && (
-        <div className="space-y-2">
-          <h3 className="text-[14px] font-semibold text-[#16181D]">
-            Candidate interventions (further validation required)
-          </h3>
+        <section className="w-full bg-white border border-[#E4E2DC] rounded-[8px] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[14px] font-semibold text-[#16181D]">
+              Candidate interventions (further validation required)
+            </h3>
+            {actionsList.length > 0 && (
+              <span className="text-[12px] text-[#8A8F98]">Click a row to inspect physical basis</span>
+            )}
+          </div>
 
           {actionsList.length === 0 ? (
-            <div className="text-[12px] text-[#8A8F98]">
+            <div className="text-[12px] text-[#8A8F98] py-1">
               No candidate interventions linked because no tested factor met statistical support criteria. Further validation required.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-[12px]">
+            <div className="overflow-x-auto border border-[#E4E2DC] rounded-[6px]">
+              <table className="w-full text-left border-collapse text-[12px] min-w-[560px]">
                 <thead>
-                  <tr className="border-b border-[#E4E2DC] text-[#8A8F98] pb-1">
-                    <th className="py-1.5 font-normal w-[45%]">Candidate intervention</th>
-                    <th className="py-1.5 font-normal w-[23%]">Targets</th>
-                    <th className="py-1.5 font-normal w-[20%]">Observed contrast</th>
-                    <th className="py-1.5 font-normal w-[12%]">Confidence</th>
+                  <tr className="border-b border-[#E4E2DC] bg-[#FAF9F6] text-[#8A8F98]">
+                    <th className="py-2.5 px-3.5 font-medium w-[46%]">Candidate intervention</th>
+                    <th className="py-2.5 px-3.5 font-medium w-[22%]">Targets</th>
+                    <th className="py-2.5 px-3.5 font-medium w-[20%]">Observed contrast</th>
+                    <th className="py-2.5 px-3.5 font-medium w-[12%] text-right">Confidence</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E4E2DC]/50">
+                <tbody className="divide-y divide-[#E4E2DC]">
                   {actionsList.map((act) => {
                     const isExpanded = expandedAction === act.id;
                     return (
                       <React.Fragment key={act.id}>
                         <tr
                           onClick={() => setExpandedAction(isExpanded ? null : act.id)}
-                          className="cursor-pointer hover:bg-[#F1EFEA]/40 transition-colors"
+                          className="cursor-pointer hover:bg-[#FAF9F6] transition-colors"
                         >
-                          <td className="py-2.5 text-[#16181D] font-medium">{act.action}</td>
-                          <td className="py-2.5 text-[#5B6068]">{act.target}</td>
-                          <td className="py-2.5 font-mono text-[#B54708]">{act.effect}</td>
-                          <td className="py-2.5 text-[#16181D]">{act.confidence}</td>
+                          <td className="py-3 px-3.5 text-[#16181D] font-medium">{act.action}</td>
+                          <td className="py-3 px-3.5 text-[#5B6068]">{act.target}</td>
+                          <td className="py-3 px-3.5 font-mono tabular-nums font-medium text-[#B54708]">{act.effect}</td>
+                          <td className="py-3 px-3.5 text-right text-[#16181D]">{act.confidence}</td>
                         </tr>
                         {isExpanded && (
                           <tr className="bg-[#FAF9F6]">
-                            <td colSpan={4} className="px-3 py-2 text-[12px] text-[#5B6068] leading-relaxed border-b border-[#E4E2DC]">
+                            <td colSpan={4} className="px-3.5 py-2.5 text-[12px] text-[#5B6068] leading-relaxed border-t border-[#E4E2DC]">
                               <strong className="text-[#16181D]">Physical basis &amp; validation status: </strong>
                               {act.mechanism}
                             </td>
@@ -595,31 +667,39 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
             </div>
           )}
 
-          <div className="text-[12px] text-[#8A8F98] pt-1">
-            Candidate interventions are not experimentally validated; observed study-area contrasts cannot be summed or treated as guaranteed cooling predictions.
+          <div className="text-[12px] text-[#5B6068] bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] px-3.5 py-2.5">
+            Scientific disclaimer: Candidate interventions are not experimentally validated; observed study-area contrasts cannot be summed or treated as guaranteed cooling predictions.
           </div>
-        </div>
+        </section>
       )}
 
-      {/* 6. Critic review */}
+      {/* Section 6 — Muse Wonder Review */}
       {cellTrace && (
-        <div className="space-y-2">
+        <section className="w-full bg-white border border-[#E4E2DC] rounded-[8px] p-5 sm:p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[14px] font-semibold text-[#16181D]">
               Muse Wonder second-opinion check
             </h3>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#F7F6F3] border border-[#E4E2DC] text-[#5B6068]">
+            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-[4px] bg-[#FAF9F6] border border-[#E4E2DC] text-[#5B6068]">
               {criticModeLabel}
             </span>
           </div>
+
           {criticFallbackReason && (
             <div className="text-[11px] font-mono text-[#8A8F98]">
               Critic status note: {criticFallbackReason}
             </div>
           )}
-          {criticMode === "skipped" || totalFindings === 0 ? (
+
+          {criticMode === "skipped" ? (
             <div className="text-[12px] text-[#8A8F98]">
               Critic review skipped (not executed): no supported associations required evaluation for this cell.
+            </div>
+          ) : totalFindings === 0 ? (
+            <div className="text-[12px] text-[#8A8F98]">
+              {criticMode === "not_run"
+                ? "Critic review not recorded for this precomputed cell (offline replay runs Muse Wonder on top-10 priority ranks only; switch to Run Agent to run live evaluation)."
+                : "No critic evaluations recorded for this cell."}
             </div>
           ) : (
             <>
@@ -628,7 +708,7 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
                   ? `Model-generated check (Muse Wonder API) agreed with ${criticAgrees} of ${totalFindings} supported associations (automated second opinion, not external scientific validation).`
                   : `Emulator-generated check agreed with ${criticAgrees} of ${totalFindings} supported associations using local covariate-balance heuristics (offline emulator, not independent scientific peer review).`}
               </div>
-              <div className="bg-[#F7F6F3] border border-[#E4E2DC] rounded-[4px] p-3 text-[12px] text-[#16181D]">
+              <div className="bg-[#FAF9F6] border border-[#E4E2DC] rounded-[6px] p-3.5 text-[12px] text-[#16181D]">
                 {flaggedEval ? (
                   <>
                     <strong className="font-medium">
@@ -646,13 +726,12 @@ export const DetailPane: React.FC<DetailPaneProps> = ({
               </div>
             </>
           )}
-        </div>
-      )}
 
-      {/* 7. Limits */}
-      <div className="text-[12px] text-[#8A8F98] pt-3 border-t border-[#E4E2DC]">
-        Daytime land surface temperature (Landsat 8/9 C2 L2, ~10:30 am local) · 300 m Jaipur Bounding-Box Study Area grid · code-checked statistical receipts; matched observational associations, not proven causation.
-      </div>
+          <div className="text-[12px] text-[#8A8F98] pt-3 border-t border-[#E4E2DC]">
+            Daytime land surface temperature (Landsat 8/9 C2 L2, ~10:30 am local) · 300 m Jaipur Bounding-Box Study Area grid · code-checked statistical receipts; matched observational associations, not proven causation.
+          </div>
+        </section>
+      )}
     </div>
   );
 };

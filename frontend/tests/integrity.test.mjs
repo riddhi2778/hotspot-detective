@@ -55,6 +55,8 @@ test("map layer colors reflect exact selected variable (heat, people, tree_frac)
   assert.equal(metrics.getLayerColor("tree", null), "#D4D4D8");
   assert.match(metrics.formatLayerTooltip("Cell #4220", forestedCell, "tree"), /42\.0% tree canopy/);
   assert.match(metrics.formatLayerTooltip("Cell #4220", { ...forestedCell, tree_frac: null }, "tree"), /unavailable/);
+  assert.match(metrics.formatLayerTooltip("Cell #4220", sampleCell, "people"), /1,072 estimated population \(WorldPop 2020\)/);
+  assert.equal(metrics.LAYER_RAMPS.people.legendTitle, "Estimated population (WorldPop 2020) per 300 m cell");
 });
 
 test("model residual and study-area median excess calculations never mix", () => {
@@ -304,6 +306,16 @@ test("Part 4 active frontend sources contain no misleading causal, critic, or te
     "Prioritized first",
     "hasLiveApiKey ? \"Live API\"",
     "hasLiveApiKey ? \"Live Meta API\"",
+    "Lawn cover",
+    "Urban Green Lawn",
+    "Bare/paved ground",
+    "Exposed Bare & Paved",
+    "Heat × people",
+    "< 250 residents",
+    ">Residents<",
+    "Concrete & Built-up",
+    "Impervious concrete",
+    "Built-up density",
   ];
   for (const file of activeFiles) {
     const text = fs.readFileSync(file, "utf8");
@@ -385,3 +397,89 @@ test("formatCellLocalityDisplay distinguishes boundary_verified, provider_report
     assert.equal(content.includes("jaipur_gazetteer"), false, `${rel} must not reference jaipur_gazetteer`);
   }
 });
+
+test("Web Mercator projection aligns slippy tiles, 300 m cells, scale bar, and intermediate ramps", () => {
+  const bounds = [75.6498, 26.74965, 75.954, 27.05199];
+  const mb = metrics.getMercatorBounds(bounds);
+  const fitScale = metrics.getFitWorldPxPerUnit(800, 400, bounds);
+  const zoom4 = fitScale * 4;
+
+  // Test Vidyadhar Nagar Cell #4220 coordinate alignment against exact tile pixel coordinates
+  const lon = 75.762805;
+  const lat = 26.956638;
+  const screenPt = metrics.projectMercatorToScreen(lon, lat, mb.cx, mb.cy, zoom4, 800, 400);
+  const cov = metrics.computeTileCoverage(mb.cx, mb.cy, zoom4, 800, 400);
+  const n = Math.pow(2, cov.z);
+  const mx = metrics.lonToMercX(lon);
+  const my = metrics.latToMercY(lat);
+  const tx = Math.floor(mx * n);
+  const ty = Math.floor(my * n);
+  const matchingTile = cov.tiles.find((t) => t.x === tx && t.y === ty);
+  assert.ok(matchingTile, "Target coordinate tile must be present in tile coverage");
+
+  const expectedX = matchingTile.left + (mx * n - tx) * matchingTile.size;
+  const expectedY = matchingTile.top + (my * n - ty) * matchingTile.size;
+  assert.ok(Math.abs(screenPt.x - expectedX) < 1e-6);
+  assert.ok(Math.abs(screenPt.y - expectedY) < 1e-6);
+
+  // Metric scale bar shrinks ground distance cleanly when zooming in
+  const sb1 = metrics.computeScaleBar(fitScale, 26.9);
+  const sb8 = metrics.computeScaleBar(fitScale * 8, 26.9);
+  assert.ok(sb1.meters > sb8.meters);
+  assert.match(sb1.label, /km$/);
+  assert.match(sb8.label, /m$/);
+
+  // Intermediate heat colors distinguish steps within cream -> amber -> orange -> burnt-orange
+  assert.equal(metrics.getLayerColor("heat", -0.4), "#DDE6EE");
+  assert.equal(metrics.getLayerColor("heat", 0.2), "#F5E9C8");
+  assert.equal(metrics.getLayerColor("heat", 0.7), "#F6DC9D");
+  assert.equal(metrics.getLayerColor("heat", 1.2), "#F8C95C");
+  assert.equal(metrics.getLayerColor("heat", 2.5), "#EE8F2A");
+  assert.equal(metrics.getLayerColor("heat", 3.5), "#C4521A");
+  assert.equal(metrics.getLayerColor("heat", 4.1), "#7A2410");
+
+  // Verify MapPane uses Esri + OSM attribution, avoids CARTO API-keyed URLs, and removes dashed bounding box
+  const mapSource = fs.readFileSync(path.join(process.cwd(), "components", "MapPane.tsx"), "utf8");
+  assert.equal(mapSource.includes("OpenStreetMap contributors"), true);
+  assert.equal(mapSource.includes("Esri"), true);
+  assert.equal(mapSource.includes("cartocdn.com"), false);
+  assert.equal(mapSource.includes("strokeDasharray"), false);
+  assert.equal(mapSource.includes("fit-full-study-area"), true);
+});
+
+test("Landscape City Focus frames wide Jaipur heatmap without distortion and stays responsive", () => {
+  const bounds = [75.6498, 26.74965, 75.954, 27.05199];
+  const wideCam = metrics.getCityFocusCamera(802, 400, bounds);
+  assert.ok(wideCam.zoom >= 1.8 && wideCam.zoom <= 2.3, `Expected ~2x landscape city zoom, got ${wideCam.zoom}`);
+
+  const fitScale = metrics.getFitWorldPxPerUnit(802, 400, bounds, 36, 22);
+  const worldPx = fitScale * wideCam.zoom;
+  const mb = metrics.getMercatorBounds(bounds);
+  const gridPixelWidth = mb.spanX * worldPx;
+  assert.ok(gridPixelWidth >= 560 && gridPixelWidth <= 790, `Expected grid width >=560px in 802px panel, got ${gridPixelWidth}`);
+
+  // Equal X/Y Web Mercator scale check (a square 0.01 deg Mercator span remains aspect 1:1)
+  const p0 = metrics.projectMercatorToScreen(75.76, 26.95, wideCam.centerX, wideCam.centerY, worldPx, 802, 400);
+  const pX = metrics.projectMercatorToScreen(75.77, 26.95, wideCam.centerX, wideCam.centerY, worldPx, 802, 400);
+  const dxMerc = metrics.lonToMercX(75.77) - metrics.lonToMercX(75.76);
+  assert.ok(Math.abs((pX.x - p0.x) / dxMerc - worldPx) < 1e-6);
+
+  // All key hotspot extremes (Lalarpura west, Bais Godam east, Vishwakarma north, Shyam Nagar south) fit inside 802x400
+  for (const [lon, lat] of [
+    [75.7111, 26.9109],
+    [75.7987, 26.8969],
+    [75.7903, 26.9944],
+    [75.7533, 26.8944],
+  ]) {
+    const pt = metrics.projectMercatorToScreen(lon, lat, wideCam.centerX, wideCam.centerY, worldPx, 802, 400);
+    assert.ok(pt.x > 40 && pt.x < 760 && pt.y > 40 && pt.y < 360, `Expected hotspot (${lon}, ${lat}) inside frame, got (${pt.x}, ${pt.y})`);
+  }
+
+  // Narrower 386x400 container automatically scales back cleanly without overflowing horizontally
+  const narrowCam = metrics.getCityFocusCamera(386, 400, bounds);
+  const narrowFit = metrics.getFitWorldPxPerUnit(386, 400, bounds, 36, 22);
+  const narrowWest = metrics.projectMercatorToScreen(75.65, 26.93, narrowCam.centerX, narrowCam.centerY, narrowFit * narrowCam.zoom, 386, 400);
+  const narrowEast = metrics.projectMercatorToScreen(75.954, 26.93, narrowCam.centerX, narrowCam.centerY, narrowFit * narrowCam.zoom, 386, 400);
+  assert.ok(narrowWest.x >= 10 && narrowEast.x <= 376, `Expected narrow city focus to remain inside 386px width: ${narrowWest.x}..${narrowEast.x}`);
+});
+

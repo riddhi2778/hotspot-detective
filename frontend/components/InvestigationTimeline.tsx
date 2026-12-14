@@ -153,7 +153,7 @@ export const InvestigationTimeline: React.FC<InvestigationTimelineProps> = ({
           </div>
 
           <div className="bg-slate-950 border border-slate-800 rounded px-3 py-2 text-right">
-            <div className="text-xs text-slate-400 font-medium">Residents</div>
+            <div className="text-xs text-slate-400 font-medium">Estimated population (WorldPop 2020)</div>
             <div className="text-xl font-bold font-mono text-slate-100">
               {isFiniteNumber(activeCell.population) ? Math.round(activeCell.population).toLocaleString() : "—"}
             </div>

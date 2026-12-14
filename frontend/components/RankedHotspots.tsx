@@ -63,7 +63,7 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
       <div className="p-3 border-b border-[#E4E2DC] space-y-2">
         <div className="text-[12px] font-semibold text-[#16181D]">
           {rankingMode === "people"
-            ? "Top 25 priority hotspots (median excess × residents)"
+            ? "Top 25 priority hotspots (median excess × est. population)"
             : "Top 25 priority cells reordered by median excess"}
         </div>
         <div className="flex items-center p-0.5 rounded-[6px] border border-[#E4E2DC] bg-[#F7F6F3] text-[12px]">
@@ -76,7 +76,7 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
                 : "text-[#5B6068] hover:text-[#16181D]"
             }`}
           >
-            Heat × people
+            Heat × est. pop.
           </button>
           <button
             type="button"
@@ -102,7 +102,7 @@ export const RankedHotspots: React.FC<RankedHotspotsProps> = ({
         <span className="col-span-2">{rankingMode === "people" ? "#" : "Sort"}</span>
         <span className="col-span-4">Area</span>
         <span className="col-span-3 text-right">Med. excess</span>
-        <span className="col-span-3 text-right">Residents</span>
+        <span className="col-span-3 text-right">Est. population</span>
       </div>
 
       {/* Rows */}

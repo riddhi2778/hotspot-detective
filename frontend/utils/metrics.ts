@@ -30,6 +30,10 @@ export const DEFAULT_BBOX_WGS84: [number, number, number, number] = [
   75.65, 26.75, 75.95, 27.05,
 ];
 
+export const DEFAULT_CITY_FOCUS_WGS84: [number, number, number, number] = [
+  75.65, 26.855, 75.954, 27.01,
+];
+
 export function isFiniteNumber(val: unknown): val is number {
   return typeof val === "number" && Number.isFinite(val);
 }
@@ -73,22 +77,35 @@ export function getLayerMetricValue(
 
 export const LAYER_RAMPS: Record<
   MapLayer,
-  { colors: string[]; lowLabel: string; highLabel: string; legendTitle: string }
+  { colors: string[]; ticks: string[]; lowLabel: string; highLabel: string; legendTitle: string }
 > = {
   heat: {
-    colors: ["#DDE6EE", "#F5E9C8", "#F8C95C", "#EE8F2A", "#C4521A", "#7A2410"],
+    colors: [
+      "#DDE6EE",
+      "#F5E9C8",
+      "#F6DC9D",
+      "#F8C95C",
+      "#F3A83E",
+      "#EE8F2A",
+      "#DA6D20",
+      "#C4521A",
+      "#7A2410",
+    ],
+    ticks: ["< 0 °C", "+0.5", "+1.6", "+2.8", ">= +3.8 °C"],
     lowLabel: "< 0 °C (cooler)",
     highLabel: ">= +3.8 °C vs median",
     legendTitle: "Study-area median excess (°C), 300 m grid",
   },
   people: {
-    colors: ["#EFECE4", "#CBD5E1", "#64748B", "#334155", "#0F172A"],
-    lowLabel: "< 250 residents",
+    colors: ["#EFECE4", "#DCE3EC", "#B6C5D8", "#8399B8", "#536B8B", "#2E415B", "#0F172A"],
+    ticks: ["< 100", "250", "700", "1,000", ">= 1,300"],
+    lowLabel: "< 100 est. pop.",
     highLabel: ">= 1,300 / cell",
-    legendTitle: "Population count per 300 m cell (WorldPop 2020)",
+    legendTitle: "Estimated population (WorldPop 2020) per 300 m cell",
   },
   tree: {
-    colors: ["#EFECE4", "#CBE3B8", "#7BB66F", "#3E8E4E", "#1B5E2D"],
+    colors: ["#EFECE4", "#DCEBD1", "#B8DBA2", "#88C279", "#56A15B", "#327E43", "#1B5E2D"],
+    ticks: ["< 2%", "5%", "16%", "24%", ">= 35%"],
     lowLabel: "< 2% canopy",
     highLabel: ">= 35% canopy",
     legendTitle: "Tree canopy cover (%, WorldCover 2021), 300 m grid",
@@ -99,24 +116,31 @@ export function getLayerColor(layer: MapLayer, val: number | null | undefined): 
   if (!isFiniteNumber(val)) return "#D4D4D8";
   if (layer === "heat") {
     if (val < 0.0) return LAYER_RAMPS.heat.colors[0];
-    if (val < 1.0) return LAYER_RAMPS.heat.colors[1];
-    if (val < 2.0) return LAYER_RAMPS.heat.colors[2];
-    if (val < 3.0) return LAYER_RAMPS.heat.colors[3];
-    if (val < 3.8) return LAYER_RAMPS.heat.colors[4];
-    return LAYER_RAMPS.heat.colors[5];
+    if (val < 0.5) return LAYER_RAMPS.heat.colors[1];
+    if (val < 1.0) return LAYER_RAMPS.heat.colors[2];
+    if (val < 1.6) return LAYER_RAMPS.heat.colors[3];
+    if (val < 2.2) return LAYER_RAMPS.heat.colors[4];
+    if (val < 2.8) return LAYER_RAMPS.heat.colors[5];
+    if (val < 3.4) return LAYER_RAMPS.heat.colors[6];
+    if (val < 3.8) return LAYER_RAMPS.heat.colors[7];
+    return LAYER_RAMPS.heat.colors[8];
   }
   if (layer === "people") {
-    if (val < 250) return LAYER_RAMPS.people.colors[0];
-    if (val < 600) return LAYER_RAMPS.people.colors[1];
-    if (val < 1000) return LAYER_RAMPS.people.colors[2];
-    if (val < 1300) return LAYER_RAMPS.people.colors[3];
-    return LAYER_RAMPS.people.colors[4];
+    if (val < 100) return LAYER_RAMPS.people.colors[0];
+    if (val < 250) return LAYER_RAMPS.people.colors[1];
+    if (val < 450) return LAYER_RAMPS.people.colors[2];
+    if (val < 700) return LAYER_RAMPS.people.colors[3];
+    if (val < 1000) return LAYER_RAMPS.people.colors[4];
+    if (val < 1300) return LAYER_RAMPS.people.colors[5];
+    return LAYER_RAMPS.people.colors[6];
   }
   if (val < 0.02) return LAYER_RAMPS.tree.colors[0];
-  if (val < 0.08) return LAYER_RAMPS.tree.colors[1];
-  if (val < 0.18) return LAYER_RAMPS.tree.colors[2];
-  if (val < 0.35) return LAYER_RAMPS.tree.colors[3];
-  return LAYER_RAMPS.tree.colors[4];
+  if (val < 0.05) return LAYER_RAMPS.tree.colors[1];
+  if (val < 0.10) return LAYER_RAMPS.tree.colors[2];
+  if (val < 0.16) return LAYER_RAMPS.tree.colors[3];
+  if (val < 0.24) return LAYER_RAMPS.tree.colors[4];
+  if (val < 0.35) return LAYER_RAMPS.tree.colors[5];
+  return LAYER_RAMPS.tree.colors[6];
 }
 
 export function formatLayerTooltip(
@@ -133,8 +157,8 @@ export function formatLayerTooltip(
   if (layer === "people") {
     const val = getLayerMetricValue(cell, "people");
     return val === null
-      ? `${name}: Population unavailable`
-      : `${name}: ${Math.round(val).toLocaleString()} residents (WorldPop 2020)`;
+      ? `${name}: Estimated population (WorldPop 2020) unavailable`
+      : `${name}: ${Math.round(val).toLocaleString()} estimated population (WorldPop 2020)`;
   }
   const val = getLayerMetricValue(cell, "tree");
   return val === null
@@ -505,4 +529,186 @@ export interface TelemetrySummary {
   state: "ok" | "unavailable";
   errorMessage?: string;
 }
+
+const MAX_MERCATOR_LAT = 85.05112878;
+const EARTH_CIRCUMFERENCE_M = 40075016.686;
+
+/** Normalized EPSG:3857 Web Mercator X coordinate in [0, 1]. */
+export function lonToMercX(lon: number): number {
+  return (lon + 180) / 360;
+}
+
+/** Normalized EPSG:3857 Web Mercator Y coordinate in [0, 1] (0 = north pole). */
+export function latToMercY(lat: number): number {
+  const clamped = Math.max(-MAX_MERCATOR_LAT, Math.min(MAX_MERCATOR_LAT, lat));
+  const sinLat = Math.sin((clamped * Math.PI) / 180);
+  return 0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI);
+}
+
+/** Inverse Web Mercator latitude (degrees) from normalized [0, 1] Y. */
+export function mercYToLat(mercY: number): number {
+  const n = Math.PI - 2 * Math.PI * mercY;
+  return (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+}
+
+export function getMercatorBounds(bounds: [number, number, number, number]) {
+  const [minLon, minLat, maxLon, maxLat] = bounds;
+  const x0 = lonToMercX(minLon);
+  const x1 = lonToMercX(maxLon);
+  const y0 = latToMercY(maxLat);
+  const y1 = latToMercY(minLat);
+  return {
+    x0,
+    x1,
+    y0,
+    y1,
+    cx: (x0 + x1) / 2,
+    cy: (y0 + y1) / 2,
+    spanX: Math.max(1e-9, x1 - x0),
+    spanY: Math.max(1e-9, y1 - y0),
+  };
+}
+
+/** Compute screen pixels per normalized Mercator world unit that fits bounds cleanly in viewport. */
+export function getFitWorldPxPerUnit(
+  viewW: number,
+  viewH: number,
+  bounds: [number, number, number, number],
+  padX = 36,
+  padY = 24
+): number {
+  const mb = getMercatorBounds(bounds);
+  const usableW = Math.max(80, viewW - padX * 2);
+  const usableH = Math.max(80, viewH - padY * 2);
+  return Math.min(usableW / mb.spanX, usableH / mb.spanY);
+}
+
+/** Compute responsive Landscape City Focus camera (un-distorted Web Mercator zoom + center). */
+export function getCityFocusCamera(
+  viewW: number,
+  viewH: number,
+  gridBounds: [number, number, number, number] = DEFAULT_BBOX_WGS84
+): { zoom: number; centerX: number; centerY: number } {
+  const [gMinLon, gMinLat, gMaxLon, gMaxLat] = gridBounds;
+  const [cMinLon, cMinLat, cMaxLon, cMaxLat] = DEFAULT_CITY_FOCUS_WGS84;
+  const clipped: [number, number, number, number] = [
+    Math.max(gMinLon, cMinLon),
+    Math.max(gMinLat, cMinLat),
+    Math.min(gMaxLon, cMaxLon),
+    Math.min(gMaxLat, cMaxLat),
+  ];
+  const validClip = clipped[0] < clipped[2] && clipped[1] < clipped[3];
+  const targetBounds = validClip ? clipped : gridBounds;
+
+  const fitScale = getFitWorldPxPerUnit(viewW, viewH, gridBounds, 36, 22);
+  const cityScale = getFitWorldPxPerUnit(viewW, viewH, targetBounds, 20, 18);
+  const zoom = Math.max(1, Math.min(8, Number((cityScale / fitScale).toFixed(2))));
+  const targetMerc = getMercatorBounds(targetBounds);
+  return {
+    zoom,
+    centerX: targetMerc.cx,
+    centerY: targetMerc.cy,
+  };
+}
+
+export function projectMercatorToScreen(
+  lon: number,
+  lat: number,
+  centerX: number,
+  centerY: number,
+  worldPxPerUnit: number,
+  viewW: number,
+  viewH: number
+): { x: number; y: number } {
+  return {
+    x: viewW / 2 + (lonToMercX(lon) - centerX) * worldPxPerUnit,
+    y: viewH / 2 + (latToMercY(lat) - centerY) * worldPxPerUnit,
+  };
+}
+
+/** Compute a human-readable metric scale bar matching Web Mercator ground resolution. */
+export function computeScaleBar(
+  worldPxPerUnit: number,
+  centerLatDeg: number,
+  minPx = 46,
+  maxPx = 116
+): { widthPx: number; label: string; meters: number } {
+  const safeScale = Math.max(1, worldPxPerUnit);
+  const metersPerWorld = EARTH_CIRCUMFERENCE_M * Math.cos((centerLatDeg * Math.PI) / 180);
+  const metersPerPx = metersPerWorld / safeScale;
+  const candidates = [50, 100, 200, 250, 500, 1000, 2000, 5000, 10000, 20000];
+  let chosen = candidates[candidates.length - 1];
+  for (const meters of candidates) {
+    const px = meters / metersPerPx;
+    if (px >= minPx && px <= maxPx) {
+      chosen = meters;
+      break;
+    }
+    if (px > maxPx) {
+      chosen = meters;
+      break;
+    }
+  }
+  const widthPx = Math.max(32, Math.min(140, Math.round(chosen / metersPerPx)));
+  const label = chosen >= 1000 ? `${chosen / 1000} km` : `${chosen} m`;
+  return { widthPx, label, meters: chosen };
+}
+
+export interface SlippyTilePlacement {
+  key: string;
+  z: number;
+  x: number;
+  y: number;
+  sub: string;
+  left: number;
+  top: number;
+  size: number;
+}
+
+/** Enumerate slippy Web Mercator tiles covering viewport with exact pixel alignment. */
+export function computeTileCoverage(
+  centerX: number,
+  centerY: number,
+  worldPxPerUnit: number,
+  viewW: number,
+  viewH: number
+): { z: number; tiles: SlippyTilePlacement[] } {
+  const rawZ = Math.log2(Math.max(256, worldPxPerUnit) / 256);
+  const z = Math.max(10, Math.min(16, Math.round(rawZ + 0.15)));
+  const n = Math.pow(2, z);
+  const tileSize = worldPxPerUnit / n;
+
+  const worldLeft = centerX - viewW / (2 * worldPxPerUnit);
+  const worldRight = centerX + viewW / (2 * worldPxPerUnit);
+  const worldTop = centerY - viewH / (2 * worldPxPerUnit);
+  const worldBottom = centerY + viewH / (2 * worldPxPerUnit);
+
+  const txMin = Math.floor(worldLeft * n);
+  const txMax = Math.floor(worldRight * n);
+  const tyMin = Math.max(0, Math.floor(worldTop * n));
+  const tyMax = Math.min(n - 1, Math.floor(worldBottom * n));
+
+  const subs = ["a", "b", "c", "d"];
+  const tiles: SlippyTilePlacement[] = [];
+  for (let ty = tyMin; ty <= tyMax; ty++) {
+    for (let txRaw = txMin; txRaw <= txMax; txRaw++) {
+      const tx = ((txRaw % n) + n) % n;
+      const left = viewW / 2 + (txRaw / n - centerX) * worldPxPerUnit;
+      const top = viewH / 2 + (ty / n - centerY) * worldPxPerUnit;
+      const sub = subs[Math.abs(tx + ty) % subs.length];
+      tiles.push({
+        key: `${z}/${txRaw}/${ty}`,
+        z,
+        x: tx,
+        y: ty,
+        sub,
+        left,
+        top,
+        size: tileSize,
+      });
+    }
+  }
+  return { z, tiles };
+}
+
 

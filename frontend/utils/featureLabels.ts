@@ -20,12 +20,12 @@ export interface FeatureInfo {
 
 export const FEATURE_MAP: Record<string, FeatureInfo> = {
   built_frac: {
-    label: "Concrete & Built-up Density",
+    label: "Built-up cover",
     category: "actionable",
     formatValue: (v) => `${(v * 100).toFixed(1)}%`,
     hypothesisLabel: (dir) =>
       dir === "higher"
-        ? "Impervious concrete & building density is too high"
+        ? "Higher built-up surface fraction"
         : "Built-up surface area reduction",
   },
 
@@ -40,23 +40,23 @@ export const FEATURE_MAP: Record<string, FeatureInfo> = {
   },
 
   bare_frac: {
-    label: "Exposed Bare & Paved Ground",
+    label: "Bare or sparsely vegetated ground",
     category: "actionable",
     formatValue: (v) => `${(v * 100).toFixed(1)}%`,
     hypothesisLabel: (dir) =>
       dir === "higher"
-        ? "Exposed bare soil fraction is excessive"
-        : "Permeable ground cover restoration",
+        ? "Bare or sparsely vegetated ground fraction is higher"
+        : "Bare or sparsely vegetated ground contrast",
   },
 
   grass_frac: {
-    label: "Urban Green Lawn & Turf Cover",
+    label: "Grassland cover",
     category: "actionable",
     formatValue: (v) => `${(v * 100).toFixed(1)}%`,
     hypothesisLabel: (dir) =>
       dir === "lower"
-        ? "Turf and vegetated ground cover is deficient"
-        : "Vegetated verge and lawn expansion",
+        ? "Grassland cover is lower"
+        : "Grassland cover expansion",
   },
 
   water_frac: {
