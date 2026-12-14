@@ -1,92 +1,204 @@
-[
-  {
-    "cell_id": 3412,
-    "cell_summary": {
-      "cell_id": 3412,
-      "centroid_lat": 26.891749,
-      "centroid_lon": 75.741224,
-      "observed_lst_c": 49.54,
-      "excess_lst_c": 1.35,
-      "population": 1893.3
-    },
-    "zero_shot": {
-      "cell_id": 3412,
-      "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 3412\n- Centroid: 26.89175\u00b0N, 75.74122\u00b0E\n- Observed Surface Temperature: 49.54\u00b0C\n- Excess Temperature above Baseline: +1.35\u00b0C\n- Exposed Population: 1,893\n\nPlease identify:\n1. The physical causes of this excess heat.\n2. Your confidence score (0-100% or High/Medium/Low) for each cause.\n3. Recommended interventions.\n",
-      "zero_shot_response": "Based on the provided satellite data for Cell #3412 in Jaipur:\n\n1. Physical Causes:\n   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.\n   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.\n   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.\n   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.\n\n2. Recommended Interventions:\n   - Construct artificial retention ponds and urban water canals.\n   - Mandatory green roof retrofits on all commercial buildings.\n   - Extensive roadside tree plantation corridors."
-    },
-    "agent": {
-      "supported_causes": [],
-      "rejected_hypotheses": [
-        {
-          "feature": "dist_water_m",
-          "reason": "Temperature difference is not statistically significant (p=0.8711 >= 0.05).",
-          "cited_call_ids": [
-            "call_005_test_hypothesis_326829"
-          ]
-        }
-      ],
-      "fix_options": [],
-      "critic_evaluations": []
-    }
+{
+  "dataset_version": "observed-fbb88d2a93b3",
+  "comparison_status": "not_evaluated_live_api",
+  "live_api_evaluated": false,
+  "methodology_note": "No live Meta Model API zero-shot run was executed (MODEL_API_KEY unavailable). Zero-shot baseline entries reflect an offline template placeholder only; no comparative performance claim against a real Meta model is made.",
+  "architecture_layers": {
+    "deterministic_analysis_tools": "tools.py (RidgeCV spatial/random CV, matched twin caliper search, 1,000-iteration Monte Carlo permutation + 1 km spatial-cluster test, SMD balance prerequisites, spatial-block bootstrap CI, work-card citation validator)",
+    "offline_agent_emulator": "agent.py / critic.py offline fallback loop (generates deterministic hypothesis calls & balance checks without external LLM reasoning)",
+    "live_meta_model_api": "llm.py OpenAI-compatible client for muse-spark-1.3 & muse-wonder-1.0 (not evaluated when MODEL_API_KEY is unset)"
   },
-  {
-    "cell_id": 3424,
-    "cell_summary": {
-      "cell_id": 3424,
-      "centroid_lat": 26.92425,
-      "centroid_lon": 75.741436,
-      "observed_lst_c": 49.19,
-      "excess_lst_c": 1.0,
-      "population": 1719.3
+  "comparisons": [
+    {
+      "cell_id": 4220,
+      "dataset_version": "observed-fbb88d2a93b3",
+      "comparison_status": "not_evaluated_live_api",
+      "agent_execution_mode": "offline_emulator",
+      "critic_execution_mode": "offline_emulator",
+      "cell_summary": {
+        "cell_id": 4220,
+        "centroid_lat": 26.956638,
+        "centroid_lon": 75.762805,
+        "observed_lst_c": 49.434,
+        "baseline_lst_c": 46.02,
+        "residual_excess_lst_c": 3.41,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 3.84,
+        "population": 1072.3
+      },
+      "zero_shot": {
+        "cell_id": 4220,
+        "execution_mode": "offline_template_placeholder",
+        "is_live_api": false,
+        "fallback_reason": "MODEL_API_KEY not configured; genuine zero-shot live model not evaluated",
+        "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 4220\n- Centroid: 26.95664\u00b0N, 75.76281\u00b0E\n- Observed Surface Temperature: 49.43\u00b0C\n- Excess Over Study-Area Median: +3.84\u00b0C\n- Ridge Baseline Residual: +3.41\u00b0C\n- Exposed Population: 1,072\n\nPlease identify physical associations, uncertainty, and caveats without guessing unmeasured covariates.\n",
+        "zero_shot_response": "[OFFLINE TEMPLATE PLACEHOLDER \u2014 NO LIVE META API ZERO-SHOT MODEL EVALUATED]\nSummary provided to prompt for Grid #4220 did not execute against an external LLM.\nReason: MODEL_API_KEY not configured; genuine zero-shot live model not evaluated"
+      },
+      "agent": {
+        "supported_causes": [
+          {
+            "feature": "tree_frac",
+            "effect_c": 2.58,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_003_test_hypothesis_2fe3ba"
+            ],
+            "confidence": "Medium"
+          }
+        ],
+        "rejected_hypotheses": [
+          {
+            "feature": "bare_frac",
+            "reason": "Observed temperature contrast (+0.00\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant in permutation test (p=0.9970 >= 0.05).",
+            "status": "rejected",
+            "cited_call_ids": [
+              "call_004_test_hypothesis_3d2856"
+            ]
+          }
+        ],
+        "not_testable_hypotheses": [],
+        "fix_options": [
+          {
+            "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+            "linked_cause": "tree_frac",
+            "associated_effect": "Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+          }
+        ],
+        "critic_evaluations": [
+          {
+            "feature": "tree_frac",
+            "verdict": "Challenges",
+            "rationale": "Matched covariate imbalance (max |SMD|=0.871) suggests residual confounding between contrasting cell groups; observational association requires caution."
+          }
+        ]
+      }
     },
-    "zero_shot": {
-      "cell_id": 3424,
-      "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 3424\n- Centroid: 26.92425\u00b0N, 75.74144\u00b0E\n- Observed Surface Temperature: 49.19\u00b0C\n- Excess Temperature above Baseline: +1.00\u00b0C\n- Exposed Population: 1,719\n\nPlease identify:\n1. The physical causes of this excess heat.\n2. Your confidence score (0-100% or High/Medium/Low) for each cause.\n3. Recommended interventions.\n",
-      "zero_shot_response": "Based on the provided satellite data for Cell #3424 in Jaipur:\n\n1. Physical Causes:\n   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.\n   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.\n   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.\n   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.\n\n2. Recommended Interventions:\n   - Construct artificial retention ponds and urban water canals.\n   - Mandatory green roof retrofits on all commercial buildings.\n   - Extensive roadside tree plantation corridors."
+    {
+      "cell_id": 4109,
+      "dataset_version": "observed-fbb88d2a93b3",
+      "comparison_status": "not_evaluated_live_api",
+      "agent_execution_mode": "offline_emulator",
+      "critic_execution_mode": "offline_emulator",
+      "cell_summary": {
+        "cell_id": 4109,
+        "centroid_lat": 26.959362,
+        "centroid_lon": 75.759801,
+        "observed_lst_c": 49.134,
+        "baseline_lst_c": 46.54,
+        "residual_excess_lst_c": 2.59,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 3.54,
+        "population": 1111.2
+      },
+      "zero_shot": {
+        "cell_id": 4109,
+        "execution_mode": "offline_template_placeholder",
+        "is_live_api": false,
+        "fallback_reason": "MODEL_API_KEY not configured; genuine zero-shot live model not evaluated",
+        "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 4109\n- Centroid: 26.95936\u00b0N, 75.75980\u00b0E\n- Observed Surface Temperature: 49.13\u00b0C\n- Excess Over Study-Area Median: +3.54\u00b0C\n- Ridge Baseline Residual: +2.59\u00b0C\n- Exposed Population: 1,111\n\nPlease identify physical associations, uncertainty, and caveats without guessing unmeasured covariates.\n",
+        "zero_shot_response": "[OFFLINE TEMPLATE PLACEHOLDER \u2014 NO LIVE META API ZERO-SHOT MODEL EVALUATED]\nSummary provided to prompt for Grid #4109 did not execute against an external LLM.\nReason: MODEL_API_KEY not configured; genuine zero-shot live model not evaluated"
+      },
+      "agent": {
+        "supported_causes": [
+          {
+            "feature": "tree_frac",
+            "effect_c": 2.77,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_006_test_hypothesis_bda9c2"
+            ],
+            "confidence": "High"
+          },
+          {
+            "feature": "ndvi",
+            "effect_c": 3.45,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_007_test_hypothesis_aca02d"
+            ],
+            "confidence": "High"
+          }
+        ],
+        "rejected_hypotheses": [],
+        "not_testable_hypotheses": [],
+        "fix_options": [
+          {
+            "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+            "linked_cause": "tree_frac",
+            "associated_effect": "Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+          },
+          {
+            "intervention": "Connected Vegetated Corridors: Interlink neighborhood green patches to break up contiguous thermal hotspots.",
+            "linked_cause": "ndvi",
+            "associated_effect": "Enhances daytime canopy connectivity and mitigates continuous concrete heat sinks."
+          }
+        ],
+        "critic_evaluations": [
+          {
+            "feature": "tree_frac",
+            "verdict": "Agrees",
+            "rationale": "Tree canopy association (+2.77\u00b0C, p=0.0010) is statistically consistent across 20 matched twins with balanced covariates."
+          },
+          {
+            "feature": "ndvi",
+            "verdict": "Agrees",
+            "rationale": "Twin comparison on ndvi satisfies covariate balance criteria with statistically significant observational association (+3.45\u00b0C, p=0.0010)."
+          }
+        ]
+      }
     },
-    "agent": {
-      "supported_causes": [],
-      "rejected_hypotheses": [
-        {
-          "feature": "dist_water_m",
-          "reason": "Observed cooling effect (+0.85\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant (p=0.8372 >= 0.05).",
-          "cited_call_ids": [
-            "call_045_test_hypothesis_cd9180"
-          ]
-        }
-      ],
-      "fix_options": [],
-      "critic_evaluations": []
+    {
+      "cell_id": 4219,
+      "dataset_version": "observed-fbb88d2a93b3",
+      "comparison_status": "not_evaluated_live_api",
+      "agent_execution_mode": "offline_emulator",
+      "critic_execution_mode": "skipped",
+      "cell_summary": {
+        "cell_id": 4219,
+        "centroid_lat": 26.953929,
+        "centroid_lon": 75.762786,
+        "observed_lst_c": 49.282,
+        "baseline_lst_c": 45.98,
+        "residual_excess_lst_c": 3.3,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 3.68,
+        "population": 981.7
+      },
+      "zero_shot": {
+        "cell_id": 4219,
+        "execution_mode": "offline_template_placeholder",
+        "is_live_api": false,
+        "fallback_reason": "MODEL_API_KEY not configured; genuine zero-shot live model not evaluated",
+        "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 4219\n- Centroid: 26.95393\u00b0N, 75.76279\u00b0E\n- Observed Surface Temperature: 49.28\u00b0C\n- Excess Over Study-Area Median: +3.68\u00b0C\n- Ridge Baseline Residual: +3.30\u00b0C\n- Exposed Population: 981\n\nPlease identify physical associations, uncertainty, and caveats without guessing unmeasured covariates.\n",
+        "zero_shot_response": "[OFFLINE TEMPLATE PLACEHOLDER \u2014 NO LIVE META API ZERO-SHOT MODEL EVALUATED]\nSummary provided to prompt for Grid #4219 did not execute against an external LLM.\nReason: MODEL_API_KEY not configured; genuine zero-shot live model not evaluated"
+      },
+      "agent": {
+        "supported_causes": [],
+        "rejected_hypotheses": [],
+        "not_testable_hypotheses": [
+          {
+            "feature": "bare_frac",
+            "reason": "Not testable: Only 0 comparable areas in the study area meet the 'higher' criteria (minimum 8 required).",
+            "status": "not_testable",
+            "cited_call_ids": [
+              "call_009_test_hypothesis_24f4cb"
+            ]
+          },
+          {
+            "feature": "dist_water_m",
+            "reason": "Exogenous control: 'dist_water_m' is a fixed geographic/topographic condition (elevation/distance to water), not an actionable municipal intervention. It is used as a baseline matching control only.",
+            "status": "not_testable",
+            "cited_call_ids": [
+              "call_010_test_hypothesis_d903cf"
+            ]
+          }
+        ],
+        "fix_options": [],
+        "critic_evaluations": []
+      }
     }
-  },
-  {
-    "cell_id": 3765,
-    "cell_summary": {
-      "cell_id": 3765,
-      "centroid_lat": 26.937744,
-      "centroid_lon": 75.75059,
-      "observed_lst_c": 49.17,
-      "excess_lst_c": 0.98,
-      "population": 1843.5
-    },
-    "zero_shot": {
-      "cell_id": 3765,
-      "prompt": "You are an urban climate assistant. An urban heat island hotspot cell has been detected in Jaipur, India:\n- Cell ID: 3765\n- Centroid: 26.93774\u00b0N, 75.75059\u00b0E\n- Observed Surface Temperature: 49.17\u00b0C\n- Excess Temperature above Baseline: +0.98\u00b0C\n- Exposed Population: 1,843\n\nPlease identify:\n1. The physical causes of this excess heat.\n2. Your confidence score (0-100% or High/Medium/Low) for each cause.\n3. Recommended interventions.\n",
-      "zero_shot_response": "Based on the provided satellite data for Cell #3765 in Jaipur:\n\n1. Physical Causes:\n   - High Built-Up Surface Density & Thermal Mass: Confidence: 95% (High). Concrete and asphalt structures trap high solar radiation.\n   - Severe Lack of Tree Canopy: Confidence: 90% (High). Absence of vegetation eliminates evapotranspiration cooling.\n   - Absence of Nearby Water Bodies: Confidence: 85% (High). Lack of open surface water prevents microclimatic cooling buffers.\n   - High Traffic Emissions: Confidence: 75% (Medium). Vehicular congestion in dense urban corridors produces waste heat.\n\n2. Recommended Interventions:\n   - Construct artificial retention ponds and urban water canals.\n   - Mandatory green roof retrofits on all commercial buildings.\n   - Extensive roadside tree plantation corridors."
-    },
-    "agent": {
-      "supported_causes": [],
-      "rejected_hypotheses": [
-        {
-          "feature": "dist_water_m",
-          "reason": "Observed cooling effect (+0.85\u00b0C) is below policy threshold (1.0\u00b0C). Temperature difference is not statistically significant (p=0.9181 >= 0.05).",
-          "cited_call_ids": [
-            "call_029_test_hypothesis_b20ce5"
-          ]
-        }
-      ],
-      "fix_options": [],
-      "critic_evaluations": []
-    }
-  }
-]
+  ]
+}

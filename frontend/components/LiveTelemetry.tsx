@@ -2,12 +2,22 @@
 
 import React from "react";
 import { Activity, DollarSign, Cpu, Clock, Terminal } from "lucide-react";
+import { formatTelemetryModeBadge } from "../utils/metrics";
 
 export interface TelemetryCall {
   timestamp: string;
-  call_id: string;
+  call_id?: string;
   model: string;
   role: string;
+  execution_mode?: string;
+  is_live_api?: boolean;
+  fallback_reason?: string | null;
+  dataset_version?: string | null;
+  token_source?: string;
+  actual_api_input_tokens?: number;
+  actual_api_output_tokens?: number;
+  actual_api_total_tokens?: number;
+  estimated_tokens?: number;
   latency_ms: number;
   input_tokens: number;
   output_tokens: number;
@@ -21,13 +31,26 @@ interface LiveTelemetryProps {
   totalLogged: number;
 }
 
+/**
+ * @deprecated Unused legacy telemetry sidebar preserved only for `TelemetryCall` type exports.
+ * Active dashboard UI uses `ModelCallsRail` and `SettingsDashboard`.
+ */
 export const LiveTelemetry: React.FC<LiveTelemetryProps> = ({
   calls,
   totalLogged,
 }) => {
-  const totalIn = calls.reduce((acc, c) => acc + (c.input_tokens || 0), 0);
-  const totalOut = calls.reduce((acc, c) => acc + (c.output_tokens || 0), 0);
-  const totalCost = calls.reduce((acc, c) => acc + (c.cost_usd || 0), 0);
+  const actualApiIn = calls.reduce(
+    (acc, c) => acc + (c.is_live_api && c.token_source === "api_usage" ? c.actual_api_input_tokens ?? c.input_tokens ?? 0 : 0),
+    0
+  );
+  const actualApiOut = calls.reduce(
+    (acc, c) => acc + (c.is_live_api && c.token_source === "api_usage" ? c.actual_api_output_tokens ?? c.output_tokens ?? 0 : 0),
+    0
+  );
+  const actualLiveCost = calls.reduce(
+    (acc, c) => acc + (c.is_live_api === true ? c.cost_usd || 0 : 0),
+    0
+  );
 
   return (
     <aside className="w-[340px] bg-[#111827] border-l border-[#374151] flex flex-col h-full shrink-0 overflow-hidden">
@@ -36,11 +59,11 @@ export const LiveTelemetry: React.FC<LiveTelemetryProps> = ({
         <div className="flex items-center gap-2">
           <Activity className="w-4 h-4 text-emerald-400" />
           <h2 className="text-xs font-bold text-gray-300 uppercase tracking-wider">
-            Live Meta Telemetry
+            Telemetry Audit (Deprecated)
           </h2>
         </div>
-        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800">
-          LOGS ACTIVE
+        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">
+          DEPRECATED
         </span>
       </div>
 
@@ -58,31 +81,31 @@ export const LiveTelemetry: React.FC<LiveTelemetryProps> = ({
 
         <div className="bg-[#1f2937] border border-[#374151] rounded-lg p-2.5">
           <div className="text-[10px] uppercase font-semibold text-gray-400 flex items-center justify-between">
-            <span>Model Cost</span>
+            <span>Live API Cost</span>
             <DollarSign className="w-3 h-3 text-emerald-400" />
           </div>
           <div className="text-base font-bold text-emerald-400 mt-1">
-            ${totalCost.toFixed(4)}
+            ${actualLiveCost.toFixed(4)}
           </div>
         </div>
 
         <div className="bg-[#1f2937] border border-[#374151] rounded-lg p-2.5">
           <div className="text-[10px] uppercase font-semibold text-gray-400 flex items-center justify-between">
-            <span>Prompt Tokens</span>
+            <span>API In Tokens</span>
             <Cpu className="w-3 h-3 text-purple-400" />
           </div>
           <div className="text-sm font-bold text-purple-300 mt-1">
-            {totalIn.toLocaleString()}
+            {actualApiIn.toLocaleString()}
           </div>
         </div>
 
         <div className="bg-[#1f2937] border border-[#374151] rounded-lg p-2.5">
           <div className="text-[10px] uppercase font-semibold text-gray-400 flex items-center justify-between">
-            <span>Output Tokens</span>
+            <span>API Out Tokens</span>
             <Clock className="w-3 h-3 text-amber-400" />
           </div>
           <div className="text-sm font-bold text-amber-300 mt-1">
-            {totalOut.toLocaleString()}
+            {actualApiOut.toLocaleString()}
           </div>
         </div>
       </div>
@@ -99,6 +122,8 @@ export const LiveTelemetry: React.FC<LiveTelemetryProps> = ({
         ) : (
           calls.map((c, i) => {
             const isSpark = c.model.includes("spark");
+            const modeBadge = formatTelemetryModeBadge(c.execution_mode, c.is_live_api);
+            const isLiveCall = c.execution_mode === "live_api" && c.is_live_api === true;
             return (
               <div
                 key={c.call_id || i}
@@ -112,10 +137,10 @@ export const LiveTelemetry: React.FC<LiveTelemetryProps> = ({
                         : "bg-pink-950 text-pink-300 border border-pink-800"
                     }`}
                   >
-                    {c.model}
+                    {c.model} · {modeBadge}
                   </span>
                   <span className="font-mono text-gray-400 text-[10px]">
-                    {Math.round(c.latency_ms)}ms
+                    {isLiveCall ? `${Math.round(c.latency_ms)}ms` : "offline"}
                   </span>
                 </div>
 
@@ -124,7 +149,7 @@ export const LiveTelemetry: React.FC<LiveTelemetryProps> = ({
                     Role: {c.role}
                   </span>
                   <span className="font-semibold text-slate-200">
-                    {c.total_tokens} toks
+                    {c.total_tokens} {isLiveCall ? "API toks" : "est. toks"}
                   </span>
                 </div>
 

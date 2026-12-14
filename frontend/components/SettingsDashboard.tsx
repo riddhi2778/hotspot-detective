@@ -3,24 +3,34 @@
 import React, { useState } from "react";
 import { ArrowLeft, Terminal, Server, Key, Database } from "lucide-react";
 import { TelemetryCall } from "./LiveTelemetry";
+import { TelemetrySummary, formatTelemetryModeBadge } from "../utils/metrics";
 
 interface SettingsDashboardProps {
   calls: TelemetryCall[];
-  totalLogged: number;
+  telemetrySummary: TelemetrySummary;
+  hasLiveApiKey?: boolean;
+  totalCells?: number;
+  datasetVersion?: string;
+  dateRangeLabel?: string;
   onBackToDiagnostics: () => void;
 }
 
 export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
   calls,
-  totalLogged,
+  telemetrySummary,
+  hasLiveApiKey = false,
+  totalCells,
+  datasetVersion,
+  dateRangeLabel,
   onBackToDiagnostics,
 }) => {
   const [filterRole, setFilterRole] = useState<string>("all");
 
-  const totalIn = calls.reduce((acc, c) => acc + (c.input_tokens || 0), 0) || 51400;
-  const totalOut = calls.reduce((acc, c) => acc + (c.output_tokens || 0), 0) || 12900;
-  const totalCost = calls.reduce((acc, c) => acc + (c.cost_usd || 0), 0) || 0.0248;
-  const totalCalls = totalLogged > 0 ? totalLogged : 73;
+  const isUnavailable = telemetrySummary.state === "unavailable";
+  const totalCalls = telemetrySummary.totalLogged;
+  const liveCallsCount = telemetrySummary.liveApiCalls;
+  const emulatorCount = telemetrySummary.offlineEmulatorCalls;
+  const fallbackCount = telemetrySummary.simulatedFallbackCalls;
 
   const filteredCalls = filterRole === "all"
     ? calls
@@ -45,8 +55,20 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 <h1 className="text-[14px] font-semibold text-[#16181D]">
                   Meta AI Architecture & Telemetry
                 </h1>
-                <span className="text-[11px] font-mono text-[#5B6068] bg-[#F7F6F3] px-2 py-0.5 rounded-[4px] border border-[#E4E2DC]">
-                  Live monitoring active
+                <span
+                  className={`text-[11px] font-mono px-2 py-0.5 rounded-[4px] border ${
+                    isUnavailable
+                      ? "text-[#991B1B] bg-[#FEF2F2] border-[#FECACA]"
+                      : liveCallsCount > 0
+                      ? "text-[#065F46] bg-[#ECFDF5] border-[#A7F3D0]"
+                      : "text-[#5B6068] bg-[#F7F6F3] border-[#E4E2DC]"
+                  }`}
+                >
+                  {isUnavailable
+                    ? "Telemetry unavailable"
+                    : liveCallsCount > 0
+                    ? "Live API + audit telemetry"
+                    : "Offline emulator / replay telemetry"}
                 </span>
               </div>
               <p className="text-[12px] text-[#5B6068] mt-0.5">
@@ -64,53 +86,71 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
       </div>
 
       <div className="max-w-7xl mx-auto w-full p-6 space-y-6">
+        {isUnavailable && (
+          <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-[6px] p-3.5 text-[12px] text-[#991B1B]">
+            <div className="font-semibold">Backend telemetry unavailable</div>
+            <div className="text-[#5B6068] mt-0.5">
+              {telemetrySummary.errorMessage ||
+                "Unable to load GET /calls from backend. Call counts, API token totals, and costs are withheld instead of estimated."}
+            </div>
+          </div>
+        )}
+
         {/* Row 1: KPI Telemetry Counters */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white border border-[#E4E2DC] rounded-[6px] p-4">
             <div className="text-[12px] font-medium text-[#5B6068]">
-              Calls logged
+              Calls logged (all history)
             </div>
             <div className="text-[28px] font-semibold font-mono text-[#16181D] mt-1">
-              {totalCalls}
+              {isUnavailable ? "—" : totalCalls}
             </div>
             <p className="text-[12px] text-[#8A8F98] mt-1 font-mono">
-              logs/calls.jsonl
+              {isUnavailable
+                ? "Endpoint unreachable"
+                : `${liveCallsCount} live · ${emulatorCount} emulator · ${fallbackCount} fallback`}
             </p>
           </div>
 
           <div className="bg-white border border-[#E4E2DC] rounded-[6px] p-4">
             <div className="text-[12px] font-medium text-[#5B6068]">
-              Estimated cost
+              Actual Live API cost
             </div>
             <div className="text-[28px] font-semibold font-mono text-[#16181D] mt-1">
-              ${totalCost.toFixed(4)}
+              {isUnavailable ? "—" : `$${telemetrySummary.liveCostUsd.toFixed(4)}`}
             </div>
             <p className="text-[12px] text-[#8A8F98] mt-1">
-              Token cost accounting
+              {isUnavailable
+                ? "Telemetry unavailable"
+                : liveCallsCount > 0
+                ? "Billed live Meta API calls only"
+                : "0 live calls logged ($0 billed)"}
             </p>
           </div>
 
           <div className="bg-white border border-[#E4E2DC] rounded-[6px] p-4">
             <div className="text-[12px] font-medium text-[#5B6068]">
-              Prompt tokens
+              Actual API tokens
             </div>
             <div className="text-[28px] font-semibold font-mono text-[#16181D] mt-1">
-              {totalIn.toLocaleString()}
+              {isUnavailable ? "—" : telemetrySummary.actualApiTokens.toLocaleString()}
             </div>
-            <p className="text-[12px] text-[#8A8F98] mt-1">
-              Context & observations
+            <p className="text-[12px] text-[#8A8F98] mt-1 font-mono">
+              {isUnavailable
+                ? "Telemetry unavailable"
+                : `${telemetrySummary.actualApiInputTokens.toLocaleString()} in · ${telemetrySummary.actualApiOutputTokens.toLocaleString()} out`}
             </p>
           </div>
 
           <div className="bg-white border border-[#E4E2DC] rounded-[6px] p-4">
             <div className="text-[12px] font-medium text-[#5B6068]">
-              Output tokens
+              Estimated offline tokens
             </div>
             <div className="text-[28px] font-semibold font-mono text-[#16181D] mt-1">
-              {totalOut.toLocaleString()}
+              {isUnavailable ? "—" : telemetrySummary.estimatedOfflineTokens.toLocaleString()}
             </div>
             <p className="text-[12px] text-[#8A8F98] mt-1">
-              Reasoning & tool arguments
+              {isUnavailable ? "Telemetry unavailable" : "Emulator / fallback estimates"}
             </p>
           </div>
         </div>
@@ -138,7 +178,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                     </span>
                   </div>
                   <p className="text-[12px] text-[#5B6068]">
-                    Drives autonomous investigation loop, generates causal hypotheses, invokes matched-area tools, and constructs work cards.
+                    Drives investigation loop, proposes observational feature hypotheses, invokes matched-area tools, and constructs evidence-checked work cards.
                   </p>
                   <div className="flex items-center gap-2 text-[11px] text-[#8A8F98] font-mono">
                     <span>Temp: 0.2</span>
@@ -147,21 +187,21 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                   </div>
                 </div>
 
-                {/* Peer Review Critic */}
+                {/* Critic Model */}
                 <div className="p-3 rounded-[4px] bg-[#F7F6F3] border border-[#E4E2DC] space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-[#16181D]">Scientific peer critic:</span>
+                    <span className="font-medium text-[#16181D]">Critic / audit check:</span>
                     <span className="font-mono font-medium text-[#16181D] bg-white px-2 py-0.5 rounded-[4px] border border-[#E4E2DC]">
                       muse-wonder-1.0
                     </span>
                   </div>
                   <p className="text-[12px] text-[#5B6068]">
-                    Independent scientific peer reviewer verifying empirical grounding, rejecting unsupported claims, and auditing policy recommendations.
+                    Model-based second opinion checking whether proposed claims cite statistical receipts. Offline runs use a local emulator — not an independent peer reviewer.
                   </p>
                   <div className="flex items-center gap-2 text-[11px] text-[#8A8F98] font-mono">
                     <span>Temp: 0.1</span>
                     <span>·</span>
-                    <span>Role: adversarial peer reviewer</span>
+                    <span>Role: model audit check (emulator offline)</span>
                   </div>
                 </div>
 
@@ -173,7 +213,9 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                       Authentication:
                     </span>
                     <span className="font-mono text-[11px] text-[#5B6068]">
-                      Secured in .env
+                      {hasLiveApiKey
+                        ? "MODEL_API_KEY configured (not proof of live call)"
+                        : "Not configured (offline emulator only)"}
                     </span>
                   </div>
                   <p className="text-[12px] text-[#5B6068]">
@@ -194,20 +236,24 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
 
               <div className="space-y-1.5 text-[12px]">
                 <div className="flex items-center justify-between p-2 rounded-[4px] bg-[#F7F6F3] border border-[#E4E2DC]">
-                  <span className="text-[#5B6068]">Grid resolution:</span>
-                  <span className="font-mono text-[#16181D] font-medium">300 m × 300 m (UTM 43N)</span>
+                  <span className="text-[#5B6068]">Jaipur cells indexed:</span>
+                  <span className="font-mono text-[#16181D] font-medium">
+                    {(totalCells ?? 0) > 0 ? `${totalCells!.toLocaleString()} cells` : "Pending"}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded-[4px] bg-[#F7F6F3] border border-[#E4E2DC]">
-                  <span className="text-[#5B6068]">Jaipur cells indexed:</span>
-                  <span className="font-mono text-[#16181D] font-medium">11,312 cells</span>
+                  <span className="text-[#5B6068]">Dataset version:</span>
+                  <span className="font-mono text-[#16181D] font-medium">{datasetVersion || "N/A"}</span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded-[4px] bg-[#F7F6F3] border border-[#E4E2DC]">
                   <span className="text-[#5B6068]">Thermal data source:</span>
-                  <span className="font-mono text-[#16181D] font-medium">Landsat 8/9 TIRS</span>
+                  <span className="font-mono text-[#16181D] font-medium">
+                    Landsat 8/9 C2 L2 ({dateRangeLabel || "observed window"})
+                  </span>
                 </div>
                 <div className="flex items-center justify-between p-2 rounded-[4px] bg-[#F7F6F3] border border-[#E4E2DC]">
                   <span className="text-[#5B6068]">Statistical engine:</span>
-                  <span className="font-mono text-[#16181D] font-medium">Empirical 1-sample t-test</span>
+                  <span className="font-mono text-[#16181D] font-medium">Spatial Ridge + 1,000-iter permutation + SMD</span>
                 </div>
               </div>
             </div>
@@ -221,7 +267,7 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 </h3>
               </div>
               <p className="text-[12px] text-[#5B6068]">
-                Every Meta Model API transaction is recorded with exact timestamps, tokens, and response payloads.
+                Every logged call records timestamps, execution mode, dataset version, token accounting source (API vs. estimated offline), latency, fallback reasons, and tool names (full response payloads are not logged).
               </p>
               <div className="p-2.5 rounded-[4px] bg-[#FAF9F6] border border-[#E4E2DC] font-mono text-[11px] text-[#16181D]">
                 <div className="text-[#8A8F98]"># PowerShell verification command:</div>
@@ -265,41 +311,68 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                 </div>
               </div>
               <span className="text-[11px] font-mono text-[#5B6068] bg-[#F7F6F3] px-2 py-0.5 rounded-[4px] border border-[#E4E2DC]">
-                {filteredCalls.length} invocations
+                {isUnavailable ? "Unavailable" : `Showing latest ${filteredCalls.length} of ${totalCalls}`}
               </span>
             </div>
 
             <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-              {filteredCalls.length === 0 ? (
+              {isUnavailable ? (
+                <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#991B1B] space-y-2">
+                  <Terminal className="w-6 h-6 text-[#991B1B]" />
+                  <p className="text-[12px] font-medium">Telemetry unavailable — unable to fetch GET /calls.</p>
+                </div>
+              ) : filteredCalls.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center p-8 text-center text-[#8A8F98] space-y-2">
                   <Terminal className="w-6 h-6 text-[#8A8F98]" />
                   <p className="text-[12px]">No model calls match this filter.</p>
                 </div>
               ) : (
                 filteredCalls.map((c, i) => {
+                  const isLiveCall = c.execution_mode === "live_api" && c.is_live_api === true;
+                  const modeBadge = formatTelemetryModeBadge(c.execution_mode, c.is_live_api);
+                  const isActualUsage = isLiveCall && c.token_source === "api_usage";
+
                   return (
                     <div
                       key={c.call_id || i}
                       className="p-3 rounded-[4px] bg-[#FAF9F6] border border-[#E4E2DC] hover:border-[#8A8F98] transition-colors space-y-1.5 text-[12px]"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-[11px] font-medium text-[#16181D] bg-white px-2 py-0.5 rounded-[3px] border border-[#E4E2DC]">
                             {c.model}
+                          </span>
+                          <span
+                            className={`font-mono text-[10px] px-1.5 py-0.5 rounded-[3px] border ${
+                              isLiveCall
+                                ? "text-[#065F46] bg-[#ECFDF5] border-[#A7F3D0]"
+                                : c.execution_mode === "simulated_fallback"
+                                ? "text-[#9A3412] bg-[#FFF7ED] border-[#FDBA74]"
+                                : "text-[#5B6068] bg-[#F7F6F3] border-[#E4E2DC]"
+                            }`}
+                          >
+                            {modeBadge}
                           </span>
                           <span className="text-[#5B6068]">
                             Role: <span className="text-[#16181D] font-medium">{c.role}</span>
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 font-mono text-[11px] text-[#8A8F98]">
-                          <span>{Math.round(c.latency_ms)} ms</span>
+                        <div className="flex items-center gap-2 font-mono text-[11px] text-[#8A8F98] shrink-0">
+                          <span>
+                            {isLiveCall
+                              ? `${Math.round(c.latency_ms)} ms (live)`
+                              : `Offline (${Math.round(c.latency_ms)} ms local)`}
+                          </span>
                           <span className="text-[#16181D] font-medium">
-                            ${(c.cost_usd || 0).toFixed(4)}
+                            {isLiveCall ? `$${(c.cost_usd || 0).toFixed(4)}` : "$0.0000 (offline)"}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-[#5B6068] bg-white p-2 rounded-[3px] border border-[#E4E2DC] font-mono">
+                      <div className="flex items-center justify-between text-[11px] text-[#5B6068] bg-white p-2 rounded-[3px] border border-[#E4E2DC] font-mono flex-wrap gap-2">
+                        <span className="text-[#8A8F98]">
+                          {isActualUsage ? "Actual API tokens:" : "Estimated offline:"}
+                        </span>
                         <span>
                           Prompt: <strong className="text-[#16181D]">{c.input_tokens}</strong> tok
                         </span>
@@ -309,7 +382,16 @@ export const SettingsDashboard: React.FC<SettingsDashboardProps> = ({
                         <span>
                           Total: <strong className="text-[#16181D]">{c.total_tokens}</strong> tok
                         </span>
+                        {c.dataset_version && (
+                          <span className="text-[#8A8F98]">ds: {c.dataset_version}</span>
+                        )}
                       </div>
+
+                      {c.fallback_reason && (
+                        <div className="text-[11px] text-[#9A3412] bg-[#FFF7ED] border border-[#FDBA74] px-2 py-1 rounded-[3px]">
+                          Fallback reason: {c.fallback_reason}
+                        </div>
+                      )}
 
                       {c.tool_names && c.tool_names.length > 0 && (
                         <div className="flex items-center gap-1.5 flex-wrap pt-0.5">

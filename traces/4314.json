@@ -1,0 +1,195 @@
+{
+  "cell_id": 4314,
+  "rank": 6,
+  "dataset_version": "observed-fbb88d2a93b3",
+  "data_mode": "observed",
+  "execution_mode": "offline_emulator",
+  "fallback_reason": "MODEL_API_KEY not configured",
+  "critic_execution_mode": "skipped",
+  "priority_score": 3538.2,
+  "centroid_lon": 75.765498,
+  "centroid_lat": 26.907871,
+  "observed_lst_c": 48.578,
+  "baseline_lst_c": 45.66,
+  "residual_excess_lst_c": 2.92,
+  "city_median_lst_c": 45.6,
+  "excess_over_median_c": 2.98,
+  "excess_lst_c": 2.98,
+  "population": 1187.3,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite Clues & Baseline Gathered",
+      "details": {
+        "observed_lst_c": 48.578,
+        "predicted_lst_c": 45.66,
+        "excess_lst_c": 2.92,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 2.98,
+        "population": 1187.3,
+        "features": {
+          "built_frac": {
+            "value": 0.0,
+            "percentile": 10.5,
+            "contribution_c": 1.39
+          },
+          "tree_frac": {
+            "value": 0.0033,
+            "percentile": 38.6,
+            "contribution_c": 0.24
+          },
+          "bare_frac": {
+            "value": 0.0,
+            "percentile": 25.5,
+            "contribution_c": 0.1
+          },
+          "grass_frac": {
+            "value": 0.8656,
+            "percentile": 97.4,
+            "contribution_c": -0.39
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 48.3,
+            "contribution_c": 0.14
+          },
+          "ndvi": {
+            "value": 0.3422,
+            "percentile": 80.5,
+            "contribution_c": -1.25
+          },
+          "elev_m": {
+            "value": 419.1,
+            "percentile": 60.6,
+            "contribution_c": -0.15
+          },
+          "dist_water_m": {
+            "value": 1277.2,
+            "percentile": 33.4,
+            "contribution_c": -0.17
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: High dist_water_m",
+      "feature": "dist_water_m",
+      "direction": "higher",
+      "status": "not_testable",
+      "is_measured": false,
+      "effect_c": null,
+      "p_value": null,
+      "spatial_cluster_p_value": null,
+      "n_twins": 0,
+      "max_abs_smd": null,
+      "mean_abs_smd": null,
+      "balance_passed": null,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Exogenous control: 'dist_water_m' is a fixed geographic/topographic condition (elevation/distance to water), not an actionable municipal intervention. It is used as a baseline matching control only.",
+      "call_id": "call_018_test_hypothesis_cd3f99"
+    },
+    {
+      "step": 3,
+      "type": "critic_review",
+      "title": "Meta Muse Wonder Second Opinion",
+      "model": "muse-wonder-1.0",
+      "execution_mode": "skipped",
+      "fallback_reason": "No supported causes to evaluate; critic model was not invoked.",
+      "call_id": "call_critic_cfe665",
+      "evaluations": []
+    },
+    {
+      "step": 4,
+      "type": "work_card",
+      "title": "Validated Work Card Produced",
+      "card": {
+        "cell_id": 4314,
+        "centroid": [
+          75.765498,
+          26.907871
+        ],
+        "observed_heat": 48.578,
+        "excess_heat": 2.92,
+        "residual_excess_heat": 2.92,
+        "city_median_excess_heat": 2.98,
+        "population": 1187.3,
+        "dataset_version": "observed-fbb88d2a93b3",
+        "execution_mode": "offline_emulator",
+        "supported_causes": [],
+        "rejected_hypotheses": [],
+        "not_testable_hypotheses": [
+          {
+            "feature": "dist_water_m",
+            "reason": "Exogenous control: 'dist_water_m' is a fixed geographic/topographic condition (elevation/distance to water), not an actionable municipal intervention. It is used as a baseline matching control only.",
+            "status": "not_testable",
+            "cited_call_ids": [
+              "call_018_test_hypothesis_cd3f99"
+            ]
+          }
+        ],
+        "fix_options": [],
+        "critic_result": {
+          "call_id": "call_critic_cfe665",
+          "model": "muse-wonder-1.0",
+          "execution_mode": "skipped",
+          "fallback_reason": "No supported causes to evaluate; critic model was not invoked.",
+          "evaluations": []
+        },
+        "evidence_validated": true,
+        "validation_errors": [],
+        "caveats": [
+          "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+          "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+          "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+          "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+        ]
+      }
+    }
+  ],
+  "work_card": {
+    "cell_id": 4314,
+    "centroid": [
+      75.765498,
+      26.907871
+    ],
+    "observed_heat": 48.578,
+    "excess_heat": 2.92,
+    "residual_excess_heat": 2.92,
+    "city_median_excess_heat": 2.98,
+    "population": 1187.3,
+    "dataset_version": "observed-fbb88d2a93b3",
+    "execution_mode": "offline_emulator",
+    "supported_causes": [],
+    "rejected_hypotheses": [],
+    "not_testable_hypotheses": [
+      {
+        "feature": "dist_water_m",
+        "reason": "Exogenous control: 'dist_water_m' is a fixed geographic/topographic condition (elevation/distance to water), not an actionable municipal intervention. It is used as a baseline matching control only.",
+        "status": "not_testable",
+        "cited_call_ids": [
+          "call_018_test_hypothesis_cd3f99"
+        ]
+      }
+    ],
+    "fix_options": [],
+    "critic_result": {
+      "call_id": "call_critic_cfe665",
+      "model": "muse-wonder-1.0",
+      "execution_mode": "skipped",
+      "fallback_reason": "No supported causes to evaluate; critic model was not invoked.",
+      "evaluations": []
+    },
+    "evidence_validated": true,
+    "validation_errors": [],
+    "caveats": [
+      "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+      "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+      "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+      "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+    ]
+  },
+  "generated_at": "2026-12-13T17:19:04Z"
+}

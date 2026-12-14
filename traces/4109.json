@@ -1,0 +1,293 @@
+{
+  "cell_id": 4109,
+  "rank": 2,
+  "dataset_version": "observed-fbb88d2a93b3",
+  "data_mode": "observed",
+  "execution_mode": "offline_emulator",
+  "fallback_reason": "MODEL_API_KEY not configured",
+  "critic_execution_mode": "offline_emulator",
+  "priority_score": 3933.6,
+  "centroid_lon": 75.759801,
+  "centroid_lat": 26.959362,
+  "observed_lst_c": 49.134,
+  "baseline_lst_c": 46.54,
+  "residual_excess_lst_c": 2.59,
+  "city_median_lst_c": 45.6,
+  "excess_over_median_c": 3.54,
+  "excess_lst_c": 3.54,
+  "population": 1111.2,
+  "timeline": [
+    {
+      "step": 1,
+      "type": "evidence",
+      "title": "Satellite Clues & Baseline Gathered",
+      "details": {
+        "observed_lst_c": 49.134,
+        "predicted_lst_c": 46.54,
+        "excess_lst_c": 2.59,
+        "city_median_lst_c": 45.6,
+        "excess_over_median_c": 3.54,
+        "population": 1111.2,
+        "features": {
+          "built_frac": {
+            "value": 0.1989,
+            "percentile": 57.5,
+            "contribution_c": 0.49
+          },
+          "tree_frac": {
+            "value": 0.0,
+            "percentile": 15.4,
+            "contribution_c": 0.25
+          },
+          "bare_frac": {
+            "value": 0.0011,
+            "percentile": 53.9,
+            "contribution_c": 0.1
+          },
+          "grass_frac": {
+            "value": 0.5711,
+            "percentile": 86.5,
+            "contribution_c": -0.2
+          },
+          "water_frac": {
+            "value": 0.0,
+            "percentile": 48.3,
+            "contribution_c": 0.14
+          },
+          "ndvi": {
+            "value": 0.2524,
+            "percentile": 34.7,
+            "contribution_c": 0.74
+          },
+          "elev_m": {
+            "value": 446.5,
+            "percentile": 79.0,
+            "contribution_c": -0.53
+          },
+          "dist_water_m": {
+            "value": 1185.0,
+            "percentile": 30.6,
+            "contribution_c": -0.19
+          }
+        }
+      }
+    },
+    {
+      "step": 2,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low tree_frac",
+      "feature": "tree_frac",
+      "direction": "lower",
+      "status": "supported",
+      "is_measured": true,
+      "effect_c": 2.77,
+      "p_value": 0.001,
+      "spatial_cluster_p_value": 0.001,
+      "n_twins": 20,
+      "max_abs_smd": 0.302,
+      "mean_abs_smd": 0.135,
+      "balance_passed": true,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Observational temperature association supported by 1,000-iteration Monte Carlo permutation test (p=0.0010, 1km-cluster p=0.0010, N_same=15, N_twins=20, max |SMD|=0.302, balance=acceptable); indicates matched observational association, not causal proof.",
+      "call_id": "call_006_test_hypothesis_bda9c2"
+    },
+    {
+      "step": 3,
+      "type": "hypothesis_test",
+      "title": "Twin Test: Low ndvi",
+      "feature": "ndvi",
+      "direction": "lower",
+      "status": "supported",
+      "is_measured": true,
+      "effect_c": 3.45,
+      "p_value": 0.001,
+      "spatial_cluster_p_value": 0.001,
+      "n_twins": 20,
+      "max_abs_smd": 0.134,
+      "mean_abs_smd": 0.072,
+      "balance_passed": true,
+      "test_method": "monte_carlo_permutation",
+      "reason": "Observational temperature association supported by 1,000-iteration Monte Carlo permutation test (p=0.0010, 1km-cluster p=0.0010, N_same=15, N_twins=20, max |SMD|=0.134, balance=good); indicates matched observational association, not causal proof.",
+      "call_id": "call_007_test_hypothesis_aca02d"
+    },
+    {
+      "step": 4,
+      "type": "critic_review",
+      "title": "Meta Muse Wonder Second Opinion",
+      "model": "muse-wonder-1.0",
+      "execution_mode": "offline_emulator",
+      "fallback_reason": "MODEL_API_KEY not configured",
+      "call_id": "call_critic_7815d9",
+      "evaluations": [
+        {
+          "feature": "tree_frac",
+          "verdict": "Agrees",
+          "rationale": "Tree canopy association (+2.77\u00b0C, p=0.0010) is statistically consistent across 20 matched twins with balanced covariates."
+        },
+        {
+          "feature": "ndvi",
+          "verdict": "Agrees",
+          "rationale": "Twin comparison on ndvi satisfies covariate balance criteria with statistically significant observational association (+3.45\u00b0C, p=0.0010)."
+        }
+      ]
+    },
+    {
+      "step": 5,
+      "type": "work_card",
+      "title": "Validated Work Card Produced",
+      "card": {
+        "cell_id": 4109,
+        "centroid": [
+          75.759801,
+          26.959362
+        ],
+        "observed_heat": 49.134,
+        "excess_heat": 2.59,
+        "residual_excess_heat": 2.59,
+        "city_median_excess_heat": 3.54,
+        "population": 1111.2,
+        "dataset_version": "observed-fbb88d2a93b3",
+        "execution_mode": "offline_emulator",
+        "supported_causes": [
+          {
+            "feature": "tree_frac",
+            "effect_c": 2.77,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_006_test_hypothesis_bda9c2"
+            ],
+            "confidence": "High"
+          },
+          {
+            "feature": "ndvi",
+            "effect_c": 3.45,
+            "p_value": 0.001,
+            "n_twins": 20,
+            "cited_call_ids": [
+              "call_007_test_hypothesis_aca02d"
+            ],
+            "confidence": "High"
+          }
+        ],
+        "rejected_hypotheses": [],
+        "not_testable_hypotheses": [],
+        "fix_options": [
+          {
+            "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+            "linked_cause": "tree_frac",
+            "associated_effect": "Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+          },
+          {
+            "intervention": "Connected Vegetated Corridors: Interlink neighborhood green patches to break up contiguous thermal hotspots.",
+            "linked_cause": "ndvi",
+            "associated_effect": "Enhances daytime canopy connectivity and mitigates continuous concrete heat sinks."
+          }
+        ],
+        "critic_result": {
+          "call_id": "call_critic_7815d9",
+          "model": "muse-wonder-1.0",
+          "execution_mode": "offline_emulator",
+          "fallback_reason": "MODEL_API_KEY not configured",
+          "evaluations": [
+            {
+              "feature": "tree_frac",
+              "verdict": "Agrees",
+              "rationale": "Tree canopy association (+2.77\u00b0C, p=0.0010) is statistically consistent across 20 matched twins with balanced covariates."
+            },
+            {
+              "feature": "ndvi",
+              "verdict": "Agrees",
+              "rationale": "Twin comparison on ndvi satisfies covariate balance criteria with statistically significant observational association (+3.45\u00b0C, p=0.0010)."
+            }
+          ]
+        },
+        "evidence_validated": true,
+        "validation_errors": [],
+        "caveats": [
+          "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+          "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+          "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+          "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+        ]
+      }
+    }
+  ],
+  "work_card": {
+    "cell_id": 4109,
+    "centroid": [
+      75.759801,
+      26.959362
+    ],
+    "observed_heat": 49.134,
+    "excess_heat": 2.59,
+    "residual_excess_heat": 2.59,
+    "city_median_excess_heat": 3.54,
+    "population": 1111.2,
+    "dataset_version": "observed-fbb88d2a93b3",
+    "execution_mode": "offline_emulator",
+    "supported_causes": [
+      {
+        "feature": "tree_frac",
+        "effect_c": 2.77,
+        "p_value": 0.001,
+        "n_twins": 20,
+        "cited_call_ids": [
+          "call_006_test_hypothesis_bda9c2"
+        ],
+        "confidence": "High"
+      },
+      {
+        "feature": "ndvi",
+        "effect_c": 3.45,
+        "p_value": 0.001,
+        "n_twins": 20,
+        "cited_call_ids": [
+          "call_007_test_hypothesis_aca02d"
+        ],
+        "confidence": "High"
+      }
+    ],
+    "rejected_hypotheses": [],
+    "not_testable_hypotheses": [],
+    "fix_options": [
+      {
+        "intervention": "Urban Canopy Expansion & Shade Corridors: Plant native drought-tolerant shade trees (Neem, Khejri, Amaltas) along street right-of-ways and open spaces.",
+        "linked_cause": "tree_frac",
+        "associated_effect": "Direct thermal pedestrian shading and active microclimate daytime cooling via transpiration."
+      },
+      {
+        "intervention": "Connected Vegetated Corridors: Interlink neighborhood green patches to break up contiguous thermal hotspots.",
+        "linked_cause": "ndvi",
+        "associated_effect": "Enhances daytime canopy connectivity and mitigates continuous concrete heat sinks."
+      }
+    ],
+    "critic_result": {
+      "call_id": "call_critic_7815d9",
+      "model": "muse-wonder-1.0",
+      "execution_mode": "offline_emulator",
+      "fallback_reason": "MODEL_API_KEY not configured",
+      "evaluations": [
+        {
+          "feature": "tree_frac",
+          "verdict": "Agrees",
+          "rationale": "Tree canopy association (+2.77\u00b0C, p=0.0010) is statistically consistent across 20 matched twins with balanced covariates."
+        },
+        {
+          "feature": "ndvi",
+          "verdict": "Agrees",
+          "rationale": "Twin comparison on ndvi satisfies covariate balance criteria with statistically significant observational association (+3.45\u00b0C, p=0.0010)."
+        }
+      ]
+    },
+    "evidence_validated": true,
+    "validation_errors": [],
+    "caveats": [
+      "Matched twin differences and Ridge slopes are observational associations, not proven causal effects.",
+      "Satellite observations reflect Apr-Jun 2026 daytime land surface temperature (LST), not ambient air temperature.",
+      "WorldCover (2021), WorldPop (2020), and Copernicus DEM are historical supporting datasets, not 2026 acquisitions.",
+      "Thermal data resolution is 300m zonally aggregated from 30m Landsat 8/9 Level-2 thermal infrared bands."
+    ]
+  },
+  "generated_at": "2026-12-13T17:19:04Z"
+}
